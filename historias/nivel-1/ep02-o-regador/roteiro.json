@@ -1,0 +1,22 @@
+{
+  "segundos": 50.5,
+  "falas": [
+    ["No outro dia, seis da manhã.", 0.6],
+    ["Eu queria subir de nível.", 3.3],
+    ["E o sistema me deu uma missão.", 5.7],
+    ["A Dona Rita regava o jardim.", 8.3],
+    ["Eu ofereci ajuda.", 11.1],
+    ["Ela me deu o regador.", 13.2],
+    ["A Amora achou que era brincadeira.", 15.3],
+    ["Ela pulou na água.", 18.1],
+    ["E molhou a Dona Rita inteira.", 20.5],
+    ["Missão falhou.", 23.3],
+    ["Aí a Amora se sacudiu.", 25.3],
+    ["E fez um arco-íris no jardim.", 27.9],
+    ["A Dona Rita amou.", 30.9],
+    ["Missão cumprida. Cinquenta pontos pra Amora.", 33.1],
+    ["E eu? Molhada. E nível um.", 37.3],
+    ["Mas o Tigrão não esqueceu.", 41.6],
+    ["E ele não vinha sozinho.", 45.8]
+  ]
+}

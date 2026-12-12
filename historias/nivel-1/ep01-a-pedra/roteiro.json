@@ -1,0 +1,20 @@
+{
+  "segundos": 45,
+  "falas": [
+    ["Seis da manhã.", 0.6],
+    ["Malu, vinte e um anos.", 3.3],
+    ["E a Amora, que não obedece.", 6.1],
+    ["Até que ela achou alguma coisa.", 9.2],
+    ["Uma pedra. Quente.", 12.2],
+    ["Aí o mundo travou.", 14.9],
+    ["Todo mundo tinha um nível.", 17.3],
+    ["Eu? Nível um.", 20.2],
+    ["A Amora? Noventa e nove.", 22.6],
+    ["E apareceu uma missão.", 26.1],
+    ["Proteger... de quê?", 28.9],
+    ["Aí o gato do Seu Zé apareceu.", 31.3],
+    ["A Amora nem piscou.", 34.6],
+    ["Um latido.", 36.9],
+    ["Missão cumprida. E eu? Continuo nível um.", 39.9]
+  ]
+}
