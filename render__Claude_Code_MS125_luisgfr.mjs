@@ -1,0 +1,86 @@
+// [CLAUDE-CODE-AUDIT]
+// ID                 : 20261211-172759-da7f
+// Tipo de item       : Modulo JavaScript
+// Autores            : luisgfr; MS125; Claude Code
+// Titulo             : Render da cena 3D
+// Assunto            : Grava a cena Three.js quadro a quadro no Chrome headless e junta com a narracao
+// Origem             : iniciativa do Claude
+// Motivo             : Video saia em yuvj420p e aparecia vazio em players do Windows; agora sai em faixa de cor padrao
+// Criado em          : 2026-12-11 16:02:48
+// Ultima modificacao : 2026-12-11 17:27:59
+// Registro           : C:\Users\luisgfr\biblioteca-claude\logs\claude-auditoria.log
+// [/CLAUDE-CODE-AUDIT]
+// Grava cena.html quadro a quadro no Chrome (headless) e junta com a narracao.
+// Uso: node render.mjs <ffmpeg.exe> <pasta-do-episodio> <saida.mp4>
+// A pasta do episodio traz cena.html, roteiro.json ({ segundos, falas: [[texto, segundo], ...] }) e falas\fN.
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import puppeteer from 'puppeteer-core';
+import { fileURLToPath } from 'node:url';
+
+const [ffmpeg, EPARG, OUT] = process.argv.slice(2);
+const DIR = path.dirname(fileURLToPath(import.meta.url));   // raiz: serve node_modules e historias
+const EP = path.resolve(EPARG);
+const CFG = JSON.parse(fs.readFileSync(path.join(EP, 'roteiro.json'), 'utf8'));
+const FPS = 30, SECS = CFG.segundos;
+
+// roteiro: cada fala (gerada pela narracao.py em falas/fN) entra no segundo indicado
+const ROTEIRO = CFG.falas.map(([txt, ini], i) => ({ txt, ini, arq: path.join(EP, 'falas', `f${i + 1}`) }));
+const FALAS = ROTEIRO.flatMap((r, i) => {
+  const ws = JSON.parse(fs.readFileSync(r.arq + '.json', 'utf8')), tokens = r.txt.split(' ');
+  if (ws.length !== tokens.length) throw new Error(`fala ${i + 1}: ${ws.length} tempos x ${tokens.length} palavras`);
+  const fim = i + 1 < ROTEIRO.length ? ROTEIRO[i + 1].ini - 0.1 : SECS;
+  return ws.map((w, j) => ({ w: tokens[j], frase: i, t: r.ini + w.t, fim }));
+});
+
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript' };
+const server = http.createServer((req, res) => {
+  const f = path.join(DIR, decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(DIR) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+
+const browser = await puppeteer.launch({
+  executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--window-size=1080,1920'],
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 1080, height: 1920 });
+page.on('console', m => console.log('CONSOLE:', m.text()));
+page.on('requestfailed', r => console.log('FALHOU:', r.url()));
+page.on('response', r => r.status() >= 400 && console.log('HTTP', r.status(), r.url()));
+page.on('pageerror', e => console.error('ERRO NA PAGINA:', e.message));
+await page.evaluateOnNewDocument(f => { window.FALAS = f; }, FALAS);
+await page.goto(`http://127.0.0.1:${port}/${path.relative(DIR, EP).replaceAll('\\', '/')}/cena.html`);
+await page.waitForFunction('window.ready === true', { timeout: 60000 });
+await page.evaluate(() => document.fonts.ready);
+
+// quadros e video mudo sao temporarios (o pipe direto perdia o final do video)
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'render-')), mudo = path.join(TMP, 'mudo.mp4');
+const QD = path.join(TMP, 'quadros'); fs.mkdirSync(QD);
+for (let f = 0; f < FPS * SECS; f++) {
+  await page.evaluate(t => window.renderAt(t), f / FPS);
+  await page.screenshot({ type: 'jpeg', quality: 92, path: path.join(QD, `q${String(f).padStart(4, '0')}.jpg`) });
+  if (f % 30 === 0) console.log('quadro', f);
+}
+const ff = spawn(ffmpeg, ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(QD, 'q%04d.jpg'),
+  '-vf', 'scale=in_range=pc:out_range=tv,format=yuv420p', '-color_range', 'tv',   // faixa de cor padrao: abre em qualquer player
+  '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', mudo], { stdio: 'inherit' });
+await new Promise(r => ff.on('close', r));
+await browser.close(); server.close();
+
+// audio: cada fala posicionada no seu segundo
+const ms = s => Math.round(s * 1000);
+const filtro = ROTEIRO.map((r, i) => `[${i + 1}]adelay=${ms(r.ini)}:all=1[a${i}]`).join(';') + ';' +
+  ROTEIRO.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${ROTEIRO.length}:normalize=0,apad=whole_dur=${SECS}[o]`;
+const mix = spawn(ffmpeg, ['-loglevel', 'error', '-y', '-i', mudo, ...ROTEIRO.flatMap(r => ['-i', r.arq + '.mp3']),
+  '-filter_complex', filtro, '-map', '0:v', '-map', '[o]', '-c:v', 'copy', '-c:a', 'aac', '-t', String(SECS), OUT], { stdio: 'inherit' });
+await new Promise(r => mix.on('close', r));
+fs.rmSync(TMP, { recursive: true, force: true });
+console.log('ok', OUT);
