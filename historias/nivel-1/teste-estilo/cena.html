@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Teste de estilo (referencia ascendra.rpg): corpo 3D simples + rosto DESENHADO chapado na cabeca. Cena 2: close da Malu. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;transform-origin:0 0}
+  #sub{position:absolute;left:40px;right:40px;top:1240px;text-align:center;font:900 96px "Arial Black",Impact,sans-serif;
+       color:#fff;-webkit-text-stroke:16px #1a1a1a;paint-order:stroke fill;text-transform:uppercase;line-height:1.05}
+  #sub b{color:#f5c542}
+  #tag{position:absolute;left:50%;top:150px;transform:translateX(-50%) scale(0);background:#1d2130;color:#fff;
+       font:700 34px Arial,sans-serif;padding:16px 40px 18px;border-radius:12px;border:3px solid #6b7080;min-width:420px}
+  #tag small{display:block;font-size:24px;letter-spacing:1px;color:#aab0c0;margin-bottom:4px}
+  #tag span{position:absolute;right:36px;top:50%;transform:translateY(-50%);font:900 72px "Arial Black",sans-serif;color:#f5c542}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head><body>
+<div id="sub"></div><div id="tag"><small>PERSONAGEM</small>Malu <span>21</span></div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from '/node_modules/three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from '/node_modules/three/examples/jsm/postprocessing/RenderPass.js';
+import { BokehPass } from '/node_modules/three/examples/jsm/postprocessing/BokehPass.js';
+import { OutputPass } from '/node_modules/three/examples/jsm/postprocessing/OutputPass.js';
+
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+{ // ceu de amanhecer saturado
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#3d5bb0'); gr.addColorStop(0.5, '#e0779a'); gr.addColorStop(1, '#ffb36b'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; scene.background = tx;
+}
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 100);
+scene.add(new THREE.HemisphereLight(0xffe8d0, 0x6a5a8a, 1.6));
+const sun = new THREE.DirectionalLight(0xffc890, 2.6); sun.position.set(-3, 3, 4); sun.castShadow = true; scene.add(sun);
+const rim = new THREE.DirectionalLight(0xff8fb0, 1.5); rim.position.set(3, 2, -3); scene.add(rim);   // contraluz rosada
+const M = (c) => new THREE.MeshLambertMaterial({ color: c });
+const mesh = (geo, mat, x, y, z, parent = scene) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+
+// fundo cheio e colorido (vai ficar desfocado): casas com janelas acesas, telhados, arvores, postes
+mesh(new THREE.PlaneGeometry(60, 60), M(0x8a8ea0), 0, 0, 0).rotation.x = -Math.PI / 2;
+mesh(new THREE.BoxGeometry(60, 0.02, 2.2), M(0xd8c9b0), 0, 0.01, -1.6);
+const lit = new THREE.MeshLambertMaterial({ color: 0xffd27a, emissive: 0xffb040, emissiveIntensity: 1.2 });
+for (let i = -4; i <= 4; i++) {
+  const x = i * 3.0, cor = [0xf4d38a, 0x8fc0e8, 0xf29a8a, 0xb9e08f, 0xd9a6e8][(i + 9) % 5];
+  mesh(new THREE.BoxGeometry(2.6, 2.6, 2), M(cor), x, 1.3, -4.5);
+  const r = mesh(new THREE.ConeGeometry(2.0, 1.2, 4), M([0xc0443c, 0x3c5fa8, 0x8a4a2a][(i + 9) % 3]), x, 3.2, -4.5); r.rotation.y = Math.PI / 4;
+  for (const wx of [-0.7, 0.7]) mesh(new THREE.BoxGeometry(0.6, 0.7, 0.05), (i + wx > 0) ? lit : M(0x4a5f8a), x + wx, 1.6, -3.48);
+  mesh(new THREE.BoxGeometry(0.6, 1.1, 0.05), M(0x7a4a32), x, 0.55, -3.48);
+  mesh(new THREE.IcosahedronGeometry(0.55, 0), M(0x4fa050), x + 1.3, 0.5, -3.0);
+}
+for (let x = -9; x <= 9; x += 0.35) mesh(new THREE.BoxGeometry(0.08, 0.6, 0.05), M(0xf8f4ea), x, 0.3, -2.4);
+for (const x of [-2.4, 3.2]) {
+  mesh(new THREE.CylinderGeometry(0.05, 0.06, 3, 8), M(0x2e3440), x, 1.5, -0.8);
+  mesh(new THREE.SphereGeometry(0.14, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff0b0 }), x, 3.0, -0.8);
+}
+
+// ---------- rosto desenhado (canvas na cabeca) ----------
+const fc = document.createElement('canvas'); fc.width = 1024; fc.height = 512;
+const fx = fc.getContext('2d');
+const faceTex = new THREE.CanvasTexture(fc); faceTex.colorSpace = THREE.SRGBColorSpace; faceTex.anisotropy = 8;
+// frente da esfera = u 0.25 -> x 256. Desenha em volta de (256, 256).
+function drawFace({ olho = 1, boca = 0, sobr = 0 }) {   // olho: 1 aberto .. 0 fechado; boca: 0 fechada .. 1 bocejo
+  fx.clearRect(0, 0, 1024, 512);
+  const cx = 256, ey = 238;
+  fx.fillStyle = '#2a1a14'; fx.strokeStyle = '#2a1a14'; fx.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    const x = cx + 36 * s;
+    if (olho > 0.15) { fx.beginPath(); fx.ellipse(x, ey, 8, 11 * olho, 0, 0, Math.PI * 2); fx.fill();
+      fx.fillStyle = '#fff'; fx.beginPath(); fx.arc(x + 3, ey - 5 * olho, 3, 0, 7); fx.fill(); fx.fillStyle = '#2a1a14'; }
+    else { fx.lineWidth = 5; fx.beginPath(); fx.moveTo(x - 11, ey); fx.quadraticCurveTo(x, ey + 6, x + 11, ey); fx.stroke(); }
+    // palpebra pesada (sono): traco por cima do olho
+    if (olho < 0.8 && olho > 0.15) { fx.lineWidth = 5; fx.beginPath(); fx.moveTo(x - 13, ey - 13 * olho + 2); fx.lineTo(x + 13, ey - 13 * olho + 2); fx.stroke(); }
+    fx.lineWidth = 9; fx.beginPath(); fx.moveTo(x - 15 * s, ey - 28 - sobr * 6); fx.lineTo(x + 16 * s, ey - 33 - sobr * 6); fx.stroke();
+    fx.fillStyle = 'rgba(235,120,120,.35)'; fx.beginPath(); fx.ellipse(cx + 62 * s, ey + 34, 18, 10, 0, 0, 7); fx.fill(); fx.fillStyle = '#2a1a14';
+  }
+  fx.strokeStyle = 'rgba(120,60,40,.55)'; fx.lineWidth = 4; fx.beginPath(); fx.moveTo(cx + 2, ey + 18); fx.lineTo(cx - 4, ey + 40); fx.lineTo(cx + 4, ey + 42); fx.stroke();
+  if (boca > 0.05) { fx.fillStyle = '#6b2430'; fx.beginPath(); fx.ellipse(cx, ey + 72, 14 + 4 * boca, 4 + 22 * boca, 0, 0, 7); fx.fill(); }
+  else { fx.strokeStyle = '#6b2430'; fx.lineWidth = 5; fx.beginPath(); fx.moveTo(cx - 14, ey + 70); fx.quadraticCurveTo(cx, ey + 76, cx + 14, ey + 70); fx.stroke(); }
+  faceTex.needsUpdate = true;
+}
+
+// ---------- Malu (manequim simples, cabeca grande) ----------
+const skin = M(0xf5c39c), hair = M(0x9a7a42), top = M(0x7d5cc4), jeans = M(0x35507f);
+const malu = new THREE.Group(); scene.add(malu);
+const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 16);
+mesh(cap(0.17, 0.42), top, 0, 1.0, 0, malu).scale.z = 0.75;          // tronco
+mesh(new THREE.TorusGeometry(0.15, 0.05, 10, 24), top, 0, 1.27, -0.06, malu).rotation.x = 1.3;   // capuz do moletom
+for (const s of [-1, 1]) {
+  mesh(cap(0.055, 0.42), top, 0.23 * s, 1.0, 0, malu).rotation.z = 0.08 * s;
+  mesh(cap(0.07, 0.6), jeans, 0.09 * s, 0.4, 0, malu);
+}
+const head = new THREE.Group(); head.position.set(0, 1.55, 0); head.scale.set(1.06, 0.97, 1); malu.add(head);
+mesh(cap(0.05, 0.08), skin, 0, -0.22, 0, head);
+const R = 0.26;
+mesh(new THREE.SphereGeometry(R, 48, 32), skin, 0, 0, 0, head);
+const face = new THREE.Mesh(new THREE.SphereGeometry(R * 1.004, 48, 32), new THREE.MeshLambertMaterial({ map: faceTex, transparent: true }));
+head.add(face);
+// cabelo loiro escuro: calota inclinada pra tras + franja lateral + rabo de cavalo
+// capacete de cabelo: topo inteiro + laterais/nuca descendo ate o queixo (frente aberta) + franja de lado
+mesh(new THREE.SphereGeometry(R * 1.07, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.34), hair, 0, 0, 0, head);
+mesh(new THREE.SphereGeometry(R * 1.07, 40, 24, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0, Math.PI * 0.6), hair, 0, 0, 0, head);
+const fr = mesh(new THREE.SphereGeometry(R * 1.075, 32, 12, Math.PI / 2 - 1.0, 1.55, Math.PI * 0.3, Math.PI * 0.1), hair, 0, 0, 0, head); fr.rotation.z = -0.12;
+const rabo = new THREE.Group(); rabo.position.set(0, 0.12, -0.26); head.add(rabo);
+mesh(new THREE.SphereGeometry(0.07, 16, 12), hair, 0, 0, 0, rabo);
+mesh(cap(0.075, 0.22), hair, 0, -0.16, -0.06, rabo).rotation.x = 0.35;
+for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.045, 12, 8), skin, R * 0.98 * s, -0.02, -0.01, head).scale.set(0.5, 1, 0.8);  // orelhas
+
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 2, aperture: 0.025, maxblur: 0.02 }); composer.addPass(bokeh); composer.addPass(new OutputPass());
+
+// ---------- legenda ----------
+const SUB = window.FALAS || [{ w: 'Malu,', t: 0.3, frase: 0, fim: 9 }, { w: 'vinte', t: 0.9, frase: 0, fim: 9 }, { w: 'e', t: 1.2, frase: 0, fim: 9 }, { w: 'um', t: 1.3, frase: 0, fim: 9 }, { w: 'anos.', t: 1.5, frase: 0, fim: 9 }];
+const DESTAQUE = new Set(['malu', 'anos']);
+const sub = document.getElementById('sub'), tag = document.getElementById('tag');
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+
+window.renderAt = function (t) {
+  // bocejo no inicio, olho pesado, piscada lenta
+  const yawn = t > 1.9 && t < 3.1 ? Math.sin((t - 1.9) / 1.2 * Math.PI) : 0;
+  let olho = 0.55 - 0.45 * yawn;
+  if (t > 0.9 && t < 1.25) olho = 0.1;
+  drawFace({ olho, boca: yawn, sobr: yawn });
+  head.rotation.set(-0.08 - yawn * 0.15, 0.25 + Math.sin(t * 0.8) * 0.04, Math.sin(t * 0.6) * 0.04);
+  malu.position.y = Math.sin(t * 2) * 0.005;
+  // camera: close lateral 3/4 com aproximacao lenta
+  const k = ease(t / 3.5);
+  camera.position.set(0.75 - 0.15 * k, 1.55, 2.3 - 0.3 * k);
+  camera.lookAt(0, 1.33, 0);
+  // placa
+  tag.style.transform = `translateX(-50%) scale(${Math.min(1, 1.1 * ease((t - 0.2) / 0.25))})`;
+  // legenda
+  const ditas = SUB.filter(w => w.t <= t && t < w.fim);
+  sub.innerHTML = ditas.map(w => DESTAQUE.has(w.w.toLowerCase().replace(/[^a-zà-ú]/g, '')) ? `<b>${w.w}</b>` : w.w).join(' ');
+  bokeh.uniforms.focus.value = camera.position.distanceTo(new THREE.Vector3(0, 1.5, 0));
+  composer.render();
+};
+window.ready = true;
+if (!window.FALAS) {   // aberta no navegador: encaixa na janela e toca em loop
+  document.body.style.transform = `scale(${Math.min(innerWidth / W, innerHeight / H)})`;
+  const t0 = performance.now(); (function loop() { window.renderAt(((performance.now() - t0) / 1000) % 3.5); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>
