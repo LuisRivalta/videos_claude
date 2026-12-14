@@ -35,7 +35,7 @@ Vídeo vertical curto, desenhado em 2D vetorial no canvas: uma narradora em prim
 - **Primeira pessoa**, pela protagonista. Frases **curtas** (2 a 9 palavras), com uma ideia por frase. O texto é falado, não escrito: "pra", "tava" e "aí" são bem-vindos.
 - **Uma fala = uma cena.** 16 falas por episódio. A fala entra 0,2 s depois do corte (a primeira entra em 0,4 s) e a cena segura 0,55 s depois do fim da fala.
 - **Números por extenso** ("nível noventa e nove"). **Sem siglas na fala** ("XP" vira "pontos"); na tela pode.
-- **Voz:** sempre `pt-BR-FranciscaNeural`. **Nunca** as vozes Multilingual, que trocam de idioma no meio e erram palavras. O script usa `truststore` por causa da inspeção SSL da rede da empresa.
+- **Voz:** `pt-BR-FranciscaNeural` por padrão. Uma história pode pedir outra voz (narrador homem, por exemplo) num `voz.txt` na pasta dela: o montador lê esse arquivo, inclusive para as aberturas, e a narração recusa voz Multilingual. A Segunda Vida usa `pt-BR-AntonioNeural`. **Nunca** as vozes Multilingual, que trocam de idioma no meio e erram palavras. O script usa `truststore` por causa da inspeção SSL da rede da empresa.
 - **Conferência obrigatória:** o número de tempos do `fN.json` tem que bater com o número de palavras separadas por espaço da fala. O render e o montador recusam se não bater. Se não bater, reescreva a fala (geralmente é hífen ou sigla).
 - Leia a fala em voz alta antes de gerar: pronúncia, sentido e se combina com a imagem.
 
@@ -195,3 +195,16 @@ ffmpeg: `python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())
 
 ## 14. Histórico do padrão
 - **1.0 (12/12/2026):** consolidado ao fim da Temporada 1 de Nível 1 (8 episódios + aberturas). Ferramentas: narração, montador, folha de quadros e render.
+- **1.1 (12/12/2026):** Segunda Vida (Ep 1 a 3). Novidades:
+  - voz por história em `voz.txt`;
+  - ritmo detalhado: 18 falas e 60 a 75 s por episódio;
+  - câmera de cenário `svSet`/`sl`, com regras de escala (homem com cerca de 570 de altura em s 1);
+  - fontes da cena em `_fonte\` da história (peças `p*.txt` e `epNN_cenas.txt`), montados por `base__Claude_Code_MS125_luisgfr.py`;
+  - aberturas que tocam cenas dos episódios por `play(EPn, cena, u)`.
+  Correções no motor:
+  - o quadro é limpo a cada render;
+  - `window.NOSUB` volta a `false` em cada quadro;
+  - o cartão de título só desenha a partir da hora dele e zera o escurecimento por baixo;
+  - um escurecimento por cima do "CONTINUA..." tem que sair quando o cartão entra.
+  - corrida de verdade no `homem` (opção `run: 1`, com `ph` andando cerca de 12 por segundo): joelho alto na frente, calcanhar subindo atrás, braços dobrados opostos às pernas e o corpo subindo na troca de passada. Não use `walk` alto para correr: fica esquisito;
+  - remontar episódios a partir de cenas já prontas (`play(EPn, cena, u, d)`, falas copiadas) permite encurtar uma história sem desenhar nem narrar de novo (a Segunda Vida passou de 3 para 2 episódios assim).

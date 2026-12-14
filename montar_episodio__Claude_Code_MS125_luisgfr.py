@@ -1,18 +1,19 @@
 # [CLAUDE-CODE-AUDIT]
-# ID                 : 20261212-150847-337f
+# ID                 : 20261212-173657-e1c1
 # Tipo de item       : Script Python
 # Autores            : luisgfr; MS125; Claude Code
 # Titulo             : Montador de episodio (Padrao de Videos 1)
 # Assunto            : Gera narracao que falta, confere palavras, calcula os tempos das cenas e monta cena.html e roteiro.json de um episodio
 # Origem             : iniciativa do Claude
-# Motivo             : Usuario pediu para transformar o processo da serie Nivel 1 no Padrao de Videos 1 e reutilizar em outras historias; o montador so existia na pasta temporaria
+# Motivo             : A abertura fica numa subpasta do episodio e nao achava o voz.txt da historia, entao sairia com a voz feminina padrao
 # Criado em          : 2026-12-12 15:07:11
+# Ultima modificacao : 2026-12-12 17:36:57
 # Registro           : C:\Users\luisgfr\biblioteca-claude\logs\claude-auditoria.log
 # [/CLAUDE-CODE-AUDIT]
 """Monta um episodio do PADRAO DE VIDEOS 1 (ver padroes/PADRAO-DE-VIDEOS-1.md).
 
 Le <pasta-ep>/falas.txt (uma fala por linha), gera a narracao que faltar (falas/fN.mp3 e .json),
-confere palavras x tempos, calcula o inicio de cada cena (SC), monta o cena.html a partir de um
+usa a voz do <historia>/voz.txt se existir, confere palavras x tempos, calcula o inicio de cada cena (SC), monta o cena.html a partir de um
 cena.html base trocando o bloco de cenas e grava o roteiro.json.
 
 Uso:
@@ -40,6 +41,10 @@ def main():
     falas = [l.strip() for l in io.open(os.path.join(a.ep, 'falas.txt'), encoding='utf-8') if l.strip()]
     os.makedirs(os.path.join(a.ep, 'falas'), exist_ok=True); os.makedirs(os.path.join(a.ep, 'videos'), exist_ok=True)
 
+    d = os.path.abspath(a.ep.rstrip('/\\'))
+    for vz in (os.path.join(os.path.dirname(d), 'voz.txt'), os.path.join(os.path.dirname(os.path.dirname(d)), 'voz.txt')):   # voz da historia (episodio ou abertura)
+        if os.path.exists(vz): os.environ['NARRACAO_VOZ'] = io.open(vz, encoding='utf-8').read().strip(); break
+    print('voz:', os.environ.get('NARRACAO_VOZ', 'pt-BR-FranciscaNeural'))
     fins = []
     for i, fala in enumerate(falas, 1):
         arq = os.path.join(a.ep, 'falas', f'f{i}')
