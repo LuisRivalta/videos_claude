@@ -3,7 +3,7 @@
 História: Segunda Vida. Padrão: PADRÃO DE VIDEOS 1 (narrador homem, voz `pt-BR-AntonioNeural`).
 Vídeo: `videos/ep01_plantao.mp4` (76,90 s); publicado com abertura: `videos/ep01_plantao_com_abertura.mp4` (86,17 s), cópia em `..\videos-finais\01 - Ep 1 - Plantão.mp4`.
 Abertura em `abertura/` (9,27 s): "Esse sou eu. / Cinco minutos antes de morrer." (o Luís congelado no fogo), rebobina até a academia, cartão "SEGUNDA VIDA".
-Fonte: `..\_fonte\n1_cenas.txt`. É a versão de 2 episódios (14/12/2026): as cenas e as falas narradas vêm da versão de 3 episódios (`..\_versao-3-eps\`), recortadas e remontadas.
+Fonte: `..\_fonte\n1_cenas.txt`. É a versão de 2 episódios (14/12/2026): as cenas e as falas narradas vêm da primeira montagem, que tinha 3 episódios, recortadas e remontadas (a de 3 episódios foi descartada).
 
 ## Roteiro
 | # | Entra (s) | Fala | Cena (de onde veio) |

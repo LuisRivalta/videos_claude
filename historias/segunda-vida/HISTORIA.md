@@ -70,7 +70,7 @@ magia, com todas as memórias da vida passada. Ele reconstrói tudo do zero: cor
 5. Em Vharen, nenhum efeito de mana fora do corpo antes da Marca, exceto as faíscas e o fio escuro do Luís, que são **impossíveis** e assustam os adultos (é o mistério, não um furo).
 
 ## Arco 1: "Cinzas" (da morte até a Marca, rascunho)
-Em 14/12/2026, os 3 primeiros episódios viraram 2, para ficar mais dinâmico (pedido do usuário). A versão de 3 episódios está guardada em `_versao-3-eps\`.
+Em 14/12/2026, os 3 primeiros episódios viraram 2, para ficar mais dinâmico (pedido do usuário). A versão de 3 episódios foi descartada.
 
 | Ep | Título | O momento |
 |---|---|---|
@@ -94,8 +94,6 @@ Em 14/12/2026, os 3 primeiros episódios viraram 2, para ficar mais dinâmico (p
 |---|---|---|---|
 | ep01-plantao | `videos/ep01_plantao.mp4` | 76,9 s | `videos-finais/01 - Ep 1 - Plantão.mp4` |
 | ep02-a-voz | `videos/ep02_a-voz.mp4` | 75,5 s | `videos-finais/02 - Ep 2 - A Voz.mp4` |
-
-Os vídeos da versão de 3 episódios ficaram em `videos-finais/_antigos/` e em `_versao-3-eps\`.
 
 Fontes das cenas em `_fonte\`: peças `p1_pessoas.txt`, `p2_efeitos.txt`, `p3_cenarios.txt`; as cenas originais `ep01..ep03_cenas.txt` (da versão de 3 episódios); e os episódios atuais `n1_cenas.txt`, `n2_cenas.txt` e aberturas `nab1_cenas.txt`, `nab2_cenas.txt`, que tocam as cenas originais por `play(EPn, cena, u, d)`. Mudou uma cena original? Rode de novo o montador do episódio que a usa. Para remontar:
 `bash _fonte/rebuild__Claude_Code_MS125_luisgfr.sh <pasta do ep ou ep/abertura> <cenas.txt> "<título>" "<destaque>" "<folga>"`

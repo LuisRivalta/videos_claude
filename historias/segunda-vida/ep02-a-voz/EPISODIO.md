@@ -3,7 +3,7 @@
 História: Segunda Vida. Padrão: PADRÃO DE VIDEOS 1 (narrador homem, voz `pt-BR-AntonioNeural`).
 Vídeo: `videos/ep02_a-voz.mp4` (75,53 s); publicado com abertura: `videos/ep02_a-voz_com_abertura.mp4` (82,83 s), cópia em `..\videos-finais\02 - Ep 2 - A Voz.mp4`.
 Abertura em `abertura/` (7,30 s): "◀◀ ANTERIORMENTE" Eu achei a menina. / Mas a escada tinha desabado. + cartão do título.
-Fonte: `..\_fonte\n2_cenas.txt`. É a versão de 2 episódios (14/12/2026): as cenas e as falas narradas vêm da versão de 3 episódios (`..\_versao-3-eps\`), recortadas e remontadas.
+Fonte: `..\_fonte\n2_cenas.txt`. É a versão de 2 episódios (14/12/2026): as cenas e as falas narradas vêm da primeira montagem, que tinha 3 episódios, recortadas e remontadas (a de 3 episódios foi descartada).
 
 ## Roteiro
 | # | Entra (s) | Fala | Cena (de onde veio) |

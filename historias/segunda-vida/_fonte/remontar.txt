@@ -1,10 +1,10 @@
-Comandos para montar a Segunda Vida (rodar dentro de historias/segunda-vida). A versão de 3 episódios está em _versao-3-eps/.
+Comandos para montar a Segunda Vida (rodar dentro de historias/segunda-vida).
 
 bash _fonte/rebuild__Claude_Code_MS125_luisgfr.sh ep01-plantao n1_cenas.txt 'Ep 01 "Plantão"' "luís,vinte,cinco,academia,farda,bombeiros,ramos,alarme,incêndio,quarto,mulher,filha,esperar,esperei,forno,quente,ombro,choro,máscara,calma,desabado" "1:.6,2:.6,3:.4,4:.6,5:.5,6:.5,7:.8,8:.8,9:.5,10:.6,11:.6,12:1.6,13:.5,14:.6,15:.8,16:.6,17:1.0,18:.6,19:4.8"
 bash _fonte/rebuild__Claude_Code_MS125_luisgfr.sh ep02-a-voz n2_cenas.txt 'Ep 02 "A Voz"' "janela,caminhão,ramos,braços,salva,cedeu,fogo,ar,saiu,foto,alguém,cinza,nome,finalmente,escuro,luz,pequeno,nascer" "1:.6,2:1.0,3:.6,4:.8,5:.8,6:.3,7:1.0,8:.8,9:1.0,10:.8,11:1.0,12:.8,13:.8,14:1.2,15:1.0,16:1.0,17:.8,18:4.8"
 bash _fonte/rebuild__Claude_Code_MS125_luisgfr.sh ep01-plantao/abertura nab1_cenas.txt 'Segunda Vida - abertura Ep 1' "eu,cinco,morrer" "1:1.2,2:3.4"
 bash _fonte/rebuild__Claude_Code_MS125_luisgfr.sh ep02-a-voz/abertura nab2_cenas.txt 'Segunda Vida - abertura Ep 2' "menina,desabado" "1:.3,2:2.2"
 
-Os n*_cenas.txt trazem as cenas originais (ep01..ep03_cenas.txt) embutidas, cada uma num escopo EPn, com o SC da versão de 3 episódios (as falas e os tempos são os mesmos).
+Os n*_cenas.txt trazem as cenas originais (ep01..ep03_cenas.txt, da primeira montagem de 3 episódios) embutidas, cada uma num escopo EPn, com o SC daquela montagem já escrito no bloco (as falas e os tempos são os mesmos).
 Mudou um ep0N_cenas.txt? Troque o bloco EPn dentro dos n*_cenas.txt (o mesmo texto, sem as 3 primeiras linhas) e remonte.
-As falas dos episódios novos são cópias das falas narradas da versão de 3 episódios (mesma voz).
+As falas dos episódios são as narradas na primeira montagem (mesma voz), já copiadas para as pastas ep01-plantao/falas e ep02-a-voz/falas.
