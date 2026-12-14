@@ -1,0 +1,228 @@
+// ================= caminhao de bombeiro (perfil, frente para +x) =================
+// pes das rodas em (x, y). Comprimento ~1500, altura ~620 com s = 1.
+function caminhao(x, y, s, t, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * (o.dir || 1), s);
+  const wr = (o.rodando || 0) * t * 6, sir = o.sirene ? (Math.floor(t * 6) % 2) : -1;
+  F('M -760 -90 L -760 -470 L 330 -470 L 330 -90 Z', '#b91f1c');   // carroceria
+  for (let i = 0; i < 5; i++) { rr(-730 + i * 205, -440, 180, 300, 10); ctx.fillStyle = '#8f9399'; ctx.fill(); for (let j = 0; j < 12; j++) rect(-724 + i * 205, -432 + j * 24, 168, 3, '#6d7076'); rect(-660 + i * 205, -170, 40, 10, '#d9dce0'); }
+  rect(-760, -140, 1090, 34, '#f2f2f0'); rect(-760, -128, 1090, 10, '#e6d13c');   // faixa
+  F('M 330 -90 L 330 -560 C 330 -580 342 -590 360 -590 L 600 -590 C 650 -590 690 -560 710 -510 L 740 -380 L 740 -90 Z', '#c4221e');   // cabine
+  F('M 380 -560 L 590 -560 C 620 -560 650 -540 668 -500 L 692 -400 L 380 -400 Z', '#1d2a3c');   // vidro
+  ctx.globalAlpha = .35; F('M 420 -560 L 470 -560 L 410 -400 L 380 -400 L 380 -460 Z', '#cfe6ff'); ctx.globalAlpha = 1;
+  if (o.motorista) { circ(560, -462, 34, '#c68b64'); F('M 520 -480 C 520 -520 600 -520 600 -480 Z', '#141418'); F('M 510 -400 C 520 -440 600 -440 610 -400 Z', '#c2a167'); }
+  rect(440, -370, 120, 10, '#f2f2f0'); rr(700, -200, 50, 70, 8); ctx.fillStyle = '#f7f1c8'; ctx.fill();   // farol
+  rect(330, -140, 410, 34, '#f2f2f0'); rect(330, -128, 410, 10, '#e6d13c');
+  txt('BOMBEIROS', -210, -170, 64, '#f2f2f0', 'center', 800);
+  // barra de luz
+  rr(380, -620, 260, 34, 12); ctx.fillStyle = '#2a2a2e'; ctx.fill();
+  for (let i = 0; i < 4; i++) { const on = sir >= 0 && (i % 2 === sir); rr(392 + i * 62, -614, 50, 22, 6); ctx.fillStyle = on ? '#ff3a30' : '#7a1a18'; ctx.fill();
+    if (on) { ctx.globalCompositeOperation = 'lighter'; glow(417 + i * 62, -603, 220, '255,50,40', .55); ctx.globalCompositeOperation = 'source-over'; } }
+  // escada recolhida em cima
+  if (!o.semEscada) { rect(-700, -520, 1000, 18, '#c9ccd1'); rect(-700, -490, 1000, 18, '#c9ccd1'); for (let i = 0; i < 20; i++) rect(-690 + i * 50, -520, 8, 48, '#aeb2b8'); rect(-160, -500, 90, 40, '#3a3a40'); }
+  for (const wx of [-540, -320, 540]) { ctx.save(); ctx.translate(wx, -86); circ(0, 0, 92, '#141416'); circ(0, 0, 52, '#9ea3aa'); ctx.rotate(wr);
+    for (let i = 0; i < 6; i++) { ctx.rotate(TAU / 6); rect(-6, -46, 12, 30, '#6d7076'); } circ(0, 0, 16, '#d9dce0'); ctx.restore(); }
+  F('M -620 -90 C -620 -200 -240 -200 -240 -90 Z', 'rgba(0,0,0,.0)');
+  ctx.restore();
+}
+
+// ================= academia (madrugada) =================
+// chao em y = 0. Janela grande no fundo com a cidade amanhecendo.
+function academia(t, o = {}) {
+  sl(.8); ctx.fillStyle = lgrad(0, -1600, 0, 200, [[0, '#1a1d26'], [1, '#2b2f3b']]); ctx.fillRect(-2600, -1800, 5200, 2200);
+  // janela
+  ctx.save(); rr(-1500, -1350, 1700, 820, 6); ctx.clip();
+  ctx.fillStyle = lgrad(0, -1350, 0, -530, [[0, '#121a3a'], [.55, '#3a3f78'], [.85, '#c46a5a'], [1, '#f2a65a']]); ctx.fillRect(-1500, -1350, 1700, 820);
+  for (let i = 0; i < 22; i++) { const bx = -1500 + i * 80 + hash(i) * 30, bh = 80 + hash(i + 3) * 300, bw = 60 + hash(i + 5) * 50; rect(bx, -530 - bh, bw, bh, '#151830');
+    for (let j = 0; j < 8; j++) if (hash(i * 9 + j) > .62) rect(bx + 10 + (j % 2) * 24, -520 - bh + 20 + Math.floor(j / 2) * 40, 10, 14, 'rgba(255,210,140,.75)'); }
+  ctx.restore();
+  for (const xx of [-1500, -1075, -650, -225, 200]) rect(xx - 10, -1360, 20, 840, '#0e1016'); rect(-1510, -1360, 1720, 20, '#0e1016'); rect(-1510, -540, 1720, 24, '#0e1016');
+  // espelho
+  ctx.save(); rr(500, -1150, 1500, 900, 4); ctx.clip(); ctx.fillStyle = lgrad(500, -1150, 2000, -250, [[0, '#2c3446'], [.5, '#3c4660'], [1, '#262c3a']]); ctx.fillRect(500, -1150, 1500, 900);
+  ctx.globalAlpha = .12; for (let i = 0; i < 5; i++) F(`M ${600 + i * 300} -1150 L ${700 + i * 300} -1150 L ${450 + i * 300} -250 L ${350 + i * 300} -250 Z`, '#fff'); ctx.globalAlpha = 1; ctx.restore();
+  // luzes no teto
+  for (let i = 0; i < 4; i++) { rect(-1600 + i * 900, -1560, 420, 16, '#e8eef8'); ctx.globalCompositeOperation = 'lighter'; glow(-1390 + i * 900, -1540, 500, '200,220,255', .12); ctx.globalCompositeOperation = 'source-over'; }
+  sl(); // chao
+  ctx.fillStyle = lgrad(0, 0, 0, 700, [[0, '#1d1f25'], [1, '#0e0f12']]); ctx.fillRect(-3000, -10, 6000, 900);
+  ctx.globalAlpha = .25; for (let i = -6; i < 7; i++) seg(i * 360, 0, i * 520, 900, 3, '#000'); ctx.globalAlpha = 1;
+  ctx.globalAlpha = .18; ctx.fillStyle = lgrad(0, 0, 0, 200, [[0, '#f2a65a'], [1, 'rgba(242,166,90,0)']]); ctx.fillRect(-1500, 0, 1700, 200); ctx.globalAlpha = 1;
+  // saco de pancada
+  const sw = o.bag || 0;
+  ctx.save(); ctx.translate(-1050, -1500); seg(0, 0, 0, 450, 6, '#5a5e66'); ctx.translate(0, 450); ctx.rotate(sw);
+  rr(-90, 0, 180, 760, 70); ctx.fillStyle = '#8c1d1d'; ctx.fill(); rr(-90, 0, 180, 760, 70); ctx.save(); ctx.clip(); ctx.fillStyle = lgrad(-90, 0, 90, 0, [[0, 'rgba(255,255,255,.12)'], [.6, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.35)']]); ctx.fillRect(-90, 0, 180, 760); ctx.restore();
+  rect(-90, 140, 180, 26, '#1a1a1e'); rect(-90, 600, 180, 26, '#1a1a1e'); ctx.restore();
+  // rack
+  if (!o.semRack) { for (const rx of [560, 860]) { rect(rx - 14, -1100, 28, 1100, '#3a3e48'); for (let j = 0; j < 14; j++) circ(rx, -1040 + j * 70, 5, '#16181d'); } rect(540, -1110, 340, 26, '#3a3e48'); rect(500, -10, 420, 16, '#2a2d34'); }
+  // halteres
+  rect(1200, -320, 520, 22, '#2a2d34'); rect(1220, -300, 20, 300, '#2a2d34'); rect(1680, -300, 20, 300, '#2a2d34');
+  for (let i = 0; i < 5; i++) { circ(1260 + i * 100, -340, 32, '#15161a'); circ(1300 + i * 100, -340, 32, '#15161a'); rect(1260 + i * 100, -346, 40, 12, '#8a8f98'); }
+}
+function anilha(x, y, r = 120) {   // barra com anilha vista de lado (eixo entrando na tela)
+  circ(x, y, r, '#141518'); circ(x, y, r * .82, '#1e2026'); ctx.lineWidth = 6; ctx.strokeStyle = '#2c2f37'; ctx.beginPath(); ctx.arc(x, y, r * .6, 0, TAU); ctx.stroke();
+  circ(x, y, r * .2, '#8a8f98'); circ(x, y, r * .1, '#c9ccd1'); txt('20', x, y - r * .3, r * .28, '#3a3e48', 'center', 800);
+}
+
+// ================= quartel (garagem e cozinha) =================
+function quartel(t, o = {}) {
+  sl(.9); ctx.fillStyle = '#5e3326'; ctx.fillRect(-3000, -1700, 6000, 1800);   // parede de tijolo
+  ctx.globalAlpha = .35; for (let y = -1700; y < 100; y += 44) { seg(-3000, y, 3000, y, 4, '#3a1d15'); for (let x = -3000 + ((y / 44) % 2) * 60; x < 3000; x += 120) seg(x, y, x, y + 44, 4, '#3a1d15'); } ctx.globalAlpha = 1;
+  // portoes abertos (luz do dia la fora)
+  for (const px of [-1700, 300]) { ctx.save(); rr(px, -1300, 1400, 1300, 8); ctx.clip(); ctx.fillStyle = lgrad(0, -1300, 0, 0, [[0, '#a8c8e8'], [.6, '#e8e2d2'], [1, '#c8bca4']]); ctx.fillRect(px, -1300, 1400, 1300);
+    for (let i = 0; i < 6; i++) rect(px + 60 + i * 230, -700 - hash(i + px) * 300, 180, 1000, `rgba(150,160,180,${.25 + hash(i) * .2})`); ctx.restore();
+    rect(px - 30, -1330, 1460, 40, '#2a1712'); rect(px - 30, -1300, 30, 1300, '#2a1712'); rect(px + 1400, -1300, 30, 1300, '#2a1712');
+    ctx.globalAlpha = .9; rect(px, -1300, 1400, 120, '#8a8f98'); for (let j = 0; j < 4; j++) rect(px, -1290 + j * 28, 1400, 4, '#6d7076'); ctx.globalAlpha = 1; }
+  // armarios e alarme
+  for (let i = 0; i < 4; i++) { rr(-2500 + i * 150, -900, 140, 900, 6); ctx.fillStyle = '#4a5468'; ctx.fill(); rect(-2440 + i * 150, -700, 20, 6, '#a8b0c0'); }
+  const al = o.alarme ? (.5 + .5 * Math.sin(t * 14)) : 0;
+  rr(140, -1420, 90, 90, 45); ctx.fillStyle = o.alarme ? `rgb(${150 + 105 * al},30,30)` : '#5a1414'; ctx.fill();
+  sl(); ctx.fillStyle = lgrad(0, 0, 0, 800, [[0, '#6f6c68'], [1, '#3a3836']]); ctx.fillRect(-3200, -6, 6400, 900);
+  rect(-3200, 120, 6400, 14, '#d8b830'); rect(-3200, 520, 6400, 14, '#d8b830');
+  ctx.globalAlpha = .3; ctx.fillStyle = lgrad(0, 0, 0, 300, [[0, '#fff2d8'], [1, 'rgba(255,242,216,0)']]); ctx.fillRect(-1700, 0, 1400, 300); ctx.fillRect(300, 0, 1400, 300); ctx.globalAlpha = 1;
+  if (o.alarme) { screen(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,30,20,${.22 * al})`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; sl(); }
+}
+function cozinha(t) {   // fundo da conversa do cafe (sempre desfocado)
+  screen(); ctx.fillStyle = lgrad(0, 0, 0, H, [[0, '#d8cbb0'], [1, '#8a7a62']]); ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = .3; for (let y = 1100; y < H; y += 70) seg(0, y, W, y, 4, '#6a5a44'); for (let x = 0; x < W; x += 70) seg(x, 1100, x, H, 4, '#6a5a44'); ctx.globalAlpha = 1;   // azulejo
+  rr(620, 200, 380, 500, 10); ctx.fillStyle = '#bcd6ee'; ctx.fill(); rect(800, 200, 14, 500, '#f2f2f2'); rect(620, 440, 380, 14, '#f2f2f2');   // janela
+  rect(80, 300, 300, 40, '#5a4630'); for (let i = 0; i < 4; i++) { rr(100 + i * 70, 230, 50, 70, 8); ctx.fillStyle = ['#c84a3a', '#f2f2f2', '#3a6ab8', '#e8c040'][i]; ctx.fill(); }   // prateleira de canecas
+  rect(0, 1320, W, 600, '#7a5a3a'); rect(0, 1320, W, 30, '#9a7650');   // mesa
+  for (const [x, c] of [[260, '#f2f2f2'], [520, '#c84a3a'], [800, '#3a6ab8']]) { rr(x - 40, 1250, 80, 90, 10); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(x + 48, 1290, 20, -1.3, 1.3); ctx.stroke(); }
+  rr(380, 1180, 100, 150, 16); ctx.fillStyle = '#2a2a2e'; ctx.fill();   // garrafa de cafe
+}
+
+// ================= cidade e avenida =================
+function skyline(t, cor, o = {}) {   // em coordenadas de tela: fundo de predios com fumaca subindo
+  screen(); ctx.fillStyle = lgrad(0, 0, 0, H, cor || [[0, '#7c9cc4'], [.6, '#d8c8b8'], [1, '#e8b890']]); ctx.fillRect(0, 0, W, H);
+  const off = o.scroll || 0;
+  for (const [par, y0, col, n] of [[.15, 1000, '#9aa6b8', 18], [.35, 1080, '#7a8496', 14], [.6, 1160, '#5a6070', 10]]) {
+    for (let i = -2; i < n + 2; i++) { const bw = W / n * 1.4, bx = ((i * W / n - off * par) % (W + 2 * bw) + W + 2 * bw) % (W + 2 * bw) - bw, bh = 200 + hash(i * 3 + par * 10) * 500 * (1 + par);
+      rect(bx, y0 - bh, bw * .9, bh + 900, col); } }
+  if (o.fumaca) { const fx = o.fumacaX ?? 760; fumaca(fx, 1000, 120, t, 11, .85, 1.2, '50,44,46'); fumaca(fx + 40, 1000, 90, t + 3, 17, .7, 1.4, '30,26,28'); }
+}
+function avenida(t, scroll) {   // asfalto e calcada para o caminhao andando (coordenadas de tela, chao em y 1250)
+  screen(); rect(0, 1180, W, 120, '#9a948c'); rect(0, 1180, W, 10, '#c8c2b8');
+  rect(0, 1290, W, 700, '#3a3b40'); for (let i = 0; i < 8; i++) { const x = ((i * 300 - scroll) % 2400 + 2400) % 2400 - 300; rect(x, 1560, 160, 16, '#e8e2d2'); }
+  for (let i = 0; i < 6; i++) { const x = ((i * 420 - scroll * .9) % 2520 + 2520) % 2520 - 300; rect(x, 900, 14, 290, '#4a4c52'); rect(x - 40, 900, 94, 12, '#4a4c52'); }   // postes
+}
+
+// ================= predio em chamas (rua) =================
+// predio de 6 andares; andar n vai de y = -300n a -300(n-1). Fogo no 4o andar (y -1200 a -900). Calcada em y 0.
+const AND = 300;
+function janelasFogo(t, k = 1) {
+  for (let j = 0; j < 3; j++) { const wx = -330 + j * 260, wy = -4 * AND + 70;
+    chama(wx + 90, wy + 170, 200, 230 * k, t, 40 + j, .95); }
+}
+function predio(t, o = {}) {
+  const k = o.fogo ?? 1;
+  sl(.6); ctx.fillStyle = lgrad(0, -3200, 0, 0, o.ceu || [[0, '#6a7c98'], [.6, '#b8a89a'], [1, '#d8a888']]); ctx.fillRect(-4000, -4200, 8000, 4400);
+  for (let i = 0; i < 16; i++) { const bx = -3200 + i * 420, bh = 1200 + hash(i * 4) * 1400; rect(bx, -bh, 380, bh + 100, i % 2 ? '#8a8e98' : '#7a7e88');
+    for (let j = 0; j < 14; j++) for (let q = 0; q < 3; q++) if (hash(i * 50 + j * 3 + q) > .5) rect(bx + 40 + q * 110, -bh + 60 + j * 110, 60, 70, 'rgba(60,70,90,.5)'); }
+  sl();
+  // vizinhos
+  rect(-1500, -1500, 900, 1500, '#8c7f72'); rect(600, -1200, 1000, 1200, '#9a8e7e');
+  for (let j = 0; j < 4; j++) for (let q = 0; q < 3; q++) { rect(-1440 + q * 280, -1420 + j * 340, 180, 200, '#4a4e58'); rect(660 + q * 300, -1120 + j * 280, 180, 170, '#4a4e58'); }
+  // predio
+  F('M -520 0 L -520 -1860 L 520 -1860 L 520 0 Z', '#c9bba4'); rect(-560, -1890, 1120, 40, '#a89880');
+  ctx.globalAlpha = .5; rect(300, -1860, 220, 1860, '#a89880'); ctx.globalAlpha = 1;
+  for (let n = 1; n <= 6; n++) { rect(-520, -n * AND - 6, 1040, 12, '#b0a28a');
+    if (n === 1) continue;
+    for (let j = 0; j < 3; j++) { const wx = -330 + j * 260, wy = -n * AND + 70;
+      const fogo = n === 4 && k > 0;
+      rr(wx, wy, 180, 190, 4); ctx.fillStyle = fogo ? '#2a1008' : '#3c4656'; ctx.fill();
+      if (fogo) { ctx.save(); rr(wx, wy, 180, 190, 4); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; glow(wx + 90, wy + 140, 200, '255,120,30', .8 * k); ctx.globalCompositeOperation = 'source-over'; ctx.restore(); }
+      else { ctx.globalAlpha = .25; F(`M ${wx + 20} ${wy} L ${wx + 70} ${wy} L ${wx + 30} ${wy + 190} L ${wx} ${wy + 190} L ${wx} ${wy + 40} Z`, '#fff'); ctx.globalAlpha = 1; }
+      rect(wx - 10, wy + 190, 200, 14, '#a89880'); rect(wx + 86, wy, 8, 190, n === 4 && k > 0 ? '#1a0a06' : '#5a6270'); } }
+  // terreo: entrada
+  rr(-140, -270, 280, 270, 6); ctx.fillStyle = '#2c2a2a'; ctx.fill(); rect(-160, -290, 320, 30, '#8a7a64');
+  if (o.portaFumaca) { ctx.globalAlpha = .9; fumaca(0, -150, 70, t, 3, .6, .6); ctx.globalAlpha = 1; }
+  rect(-480, -230, 260, 170, '#3c4656'); rect(220, -230, 260, 170, '#3c4656');
+  // fogo e fumaca no 4o andar
+  if (k > 0) { janelasFogo(t, k); for (let j = 0; j < 3; j++) fumaca(-240 + j * 260, -4 * AND + 60, 110, t, 20 + j, .85 * k, 1.4); fumaca(0, -1900, 260, t, 30, .7 * k, 1.6, '40,34,36'); }
+  // calcada e rua
+  ctx.fillStyle = '#a49c90'; ctx.fillRect(-3000, -4, 6000, 110); rect(-3000, 100, 6000, 16, '#d0c8bc');
+  ctx.fillStyle = '#3a3b40'; ctx.fillRect(-3000, 116, 6000, 1400);
+  for (let i = -6; i < 6; i++) rect(i * 420, 540, 200, 18, '#e8e2d2');
+}
+function escadaAerea(baseX, baseY, ang, len, t) {   // escada do caminhao: base na plataforma, angulo (rad, a partir do chao), comprimento
+  ctx.save(); ctx.translate(baseX, baseY); ctx.rotate(-ang);
+  rect(-30, -40, 140, 80, '#3a3a40');
+  rect(0, -26, len, 14, '#d0d3d8'); rect(0, 12, len, 14, '#d0d3d8');
+  for (let i = 0; i < len / 60; i++) rect(30 + i * 60, -20, 10, 40, '#a8acb2');
+  rect(len - 20, -60, 60, 120, '#b91f1c');   // cesto na ponta
+  ctx.restore();
+  return [baseX + Math.cos(ang) * len, baseY - Math.sin(ang) * len];
+}
+function multidao(x0, x1, y, t, s = .55) {   // silhuetas de curiosos atras da fita
+  for (let i = 0; i < 9; i++) { const x = lerp(x0, x1, i / 8) + hash(i) * 40, h = (440 + hash(i + 3) * 80) * s, c = ['#3a3e4a', '#4a3e3a', '#2e3a44', '#463a48'][i % 4];
+    ctx.save(); ctx.translate(x, y); rr(-50 * s, -h, 100 * s, h, 30 * s); ctx.fillStyle = c; ctx.fill(); circ(0, -h - 36 * s, 38 * s, '#2a2424'); if (i % 3 === 0) { seg(30 * s, -h + 30 * s, 50 * s, -h - 60 * s, 18 * s, c); rect(40 * s, -h - 100 * s, 30 * s, 50 * s, '#88aadd'); } ctx.restore(); }
+  for (let i = 0; i < 10; i++) { const xa = lerp(x0 - 60, x1 + 60, i / 10); rect(xa, y - 190 * s * 1.6, (x1 - x0 + 120) / 10, 16, i % 2 ? '#e6c020' : '#1a1a1a'); }   // fita
+}
+
+// ================= escada por dentro (fogo) =================
+// lances sobem para a direita: degrau = 54 de largura, 36 de altura. Chao do patamar em y 0.
+function escadaDentro(t, o = {}) {
+  sl(.85); ctx.fillStyle = lgrad(0, -1800, 0, 400, [[0, '#2a1610'], [.5, '#4a2a1c'], [1, '#2a1a14']]); ctx.fillRect(-4000, -6000, 8000, 7400);
+  ctx.globalAlpha = .25; for (let i = 0; i < 10; i++) rect(-2600 + i * 560, -2400, 14, 3200, '#000'); ctx.globalAlpha = 1;
+  sl();
+  ctx.globalCompositeOperation = 'lighter'; glow(900, -1300, 1100, '255,110,30', .45 * (o.calor ?? 1)); ctx.globalCompositeOperation = 'source-over';
+  // degraus
+  F('M -1600 0 L -400 0 ' + Array.from({ length: 22 }, (_, i) => `L ${-400 + i * 54} ${-i * 36} L ${-400 + (i + 1) * 54} ${-i * 36}`).join(' ') + ' L 1600 -792 L 1600 400 L -1600 400 Z', '#5a4a40');
+  for (let i = 0; i < 22; i++) rect(-400 + i * 54, -i * 36 - 4, 54, 8, '#7a6656');
+  ctx.strokeStyle = '#2a2420'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-400, -200); ctx.lineTo(-400 + 22 * 54, -22 * 36 - 200); ctx.stroke();   // corrimao
+  for (let i = 0; i < 22; i += 3) seg(-400 + i * 54, -i * 36 - 200, -400 + i * 54, -i * 36, 5, '#2a2420');
+  tetoFumaca(-3000, 3000, -2000, 900 + (o.fumaca ?? 0) * 700, t, .95);
+  brasas(800, -300, 26, t, 1400, 5, 1);
+}
+function escadaY(x) { return x < -400 ? 0 : -clamp((x + 400) / 54, 0, 22) * 36; }   // altura do degrau sob o pe
+
+// ================= apartamento em chamas =================
+// chao em y 0; teto em y -900. Porta a esquerda (x -1100), cama no meio, janela a direita (x 800).
+function apto(t, o = {}) {
+  sl(.92); ctx.fillStyle = '#6a4a38'; ctx.fillRect(-3000, -1000, 6000, 1100);   // parede
+  sl(); rect(-4000, -6000, 8000, 5000, '#140d0b');   // acima do teto: fumaca grossa
+  sl(.92);
+  ctx.globalAlpha = .25; for (let x = -3000; x < 3000; x += 90) rect(x, -1000, 40, 1100, '#3a2418'); ctx.globalAlpha = 1;
+  // janela (luz de fora e fumaca saindo)
+  rr(700, -760, 420, 480, 6); ctx.fillStyle = '#c8b8a8'; ctx.fill(); rect(904, -760, 12, 480, '#2a1a12'); rect(700, -530, 420, 12, '#2a1a12');
+  // quadro e guarda-roupa
+  rr(-500, -700, 220, 160, 6); ctx.fillStyle = '#3a2a22'; ctx.fill(); rect(-480, -680, 180, 120, '#8a6a4a');
+  rr(-1000, -820, 360, 820, 8); ctx.fillStyle = '#4a3020'; ctx.fill(); rect(-822, -800, 6, 780, '#2a1a12');
+  sl(); ctx.fillStyle = lgrad(0, 0, 0, 600, [[0, '#4a3020'], [1, '#2a1a10']]); ctx.fillRect(-3000, -4, 6000, 900);
+  ctx.globalAlpha = .3; for (let x = -3000; x < 3000; x += 160) seg(x, 0, x - 200, 600, 4, '#1a0e08'); ctx.globalAlpha = 1;
+  // cama
+  if (!o.semCama) { rect(-120, -280, 640, 40, '#5a3a26'); rect(-140, -460, 40, 460, '#5a3a26'); rect(500, -330, 30, 330, '#5a3a26');
+    rr(-110, -340, 620, 70, 20); ctx.fillStyle = '#e8dccc'; ctx.fill(); rr(-90, -380, 160, 60, 20); ctx.fillStyle = '#f2ece2'; ctx.fill();
+    F('M 40 -340 L 500 -340 L 520 -170 C 400 -150 200 -160 60 -200 Z', '#6a7cb8');   // coberta caindo
+    rect(-120, -240, 640, 240, 'rgba(10,6,4,.85)'); }   // escuro debaixo da cama
+  // porta
+  if (o.porta !== false) { const ab = o.portaAberta || 0; ctx.save(); ctx.translate(-1400, -720); rect(-20, -20, 300, 740, '#2a1a12');
+    ctx.fillStyle = '#5a3a24'; ctx.save(); ctx.transform(1 - ab * .8, -ab * .1, 0, 1, 0, 0); ctx.fillRect(0, 0, 260, 720); rect(220, 360, 20, 30, '#c9a040'); ctx.restore(); ctx.restore(); }
+  // fogo
+  const fk = o.fogo ?? 1;
+  chama(-820, 0, 420, 700 * fk, t, 50, .95); chama(-1200, -720, 300, 260 * fk, t, 52, .8); chama(300, -900 + 100, 900, 120 * fk, t, 53, .5);
+  chama(1150, 0, 260, 420 * fk, t, 54, .9); chama(-1560, 0, 260, 260 * fk, t, 55, .85);
+  tetoFumaca(-3000, 3000, -1000, 380 + (o.fumaca ?? 0) * 300, t, .95);
+  fumaca(910, -780, 90, t, 61, .7, 1.2);
+  brasas(0, -100, 40, t, 2400, 9, 1.2);
+}
+
+// ================= janela do 4o andar vista de fora =================
+function janelaFora(t, o = {}) {
+  sl(.7); ctx.fillStyle = lgrad(0, -1600, 0, 600, [[0, '#6a7890'], [1, '#c8a890']]); ctx.fillRect(-3000, -2000, 6000, 2600);
+  for (let i = 0; i < 10; i++) { const bx = -2500 + i * 560, bh = 900 + hash(i) * 900; rect(bx, 400 - bh, 480, bh + 400, '#8a8e98'); }
+  sl();
+  rect(-1400, -1400, 2800, 2600, '#c9bba4'); rect(-1400, 380, 2800, 24, '#b0a28a');
+  ctx.globalAlpha = .4; for (let y = -1400; y < 1200; y += 90) seg(-1400, y, 1400, y, 3, '#b0a28a'); ctx.globalAlpha = 1;
+  rr(-300, -520, 600, 640, 8); ctx.fillStyle = '#1a0c06'; ctx.fill();   // vao da janela
+  ctx.save(); rr(-300, -520, 600, 640, 8); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; glow(0, 0, 700, '255,110,30', .9); ctx.globalCompositeOperation = 'source-over';
+  chama(-180, 120, 260, 360, t, 70, .9); chama(200, 120, 240, 300, t, 71, .9); ctx.restore();
+  rect(-340, 120, 680, 40, '#a89880');   // peitoril
+}
+
+// ================= quarto em Vharen (desfocado, primeira visao do bebe) =================
+function quartoVharen(t) {
+  screen(); ctx.fillStyle = lgrad(0, 0, 0, H, [[0, '#3a2a1c'], [.5, '#6a4a2c'], [1, '#2a1c12']]); ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 4; i++) rect(-100 + i * 380, 0, 70, H, '#2a1a10');   // vigas
+  rect(0, 260, W, 60, '#2a1a10');
+  for (const [x, y] of [[180, 700], [900, 620], [540, 420]]) { ctx.globalCompositeOperation = 'lighter'; glow(x, y, 260, '255,170,80', .55 + .08 * Math.sin(t * 9 + x)); ctx.globalCompositeOperation = 'source-over'; rect(x - 10, y + 10, 20, 70, '#e8dcc0'); }
+  rr(80, 980, 920, 600, 40); ctx.fillStyle = '#7a5a3a'; ctx.fill();
+}

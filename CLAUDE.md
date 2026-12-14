@@ -16,6 +16,7 @@ documentado em `padroes\`.
 | Pasta | Padrão | Situação |
 |---|---|---|
 | `historias\nivel-1` | PADRÃO DE VIDEOS 1 | Temporada 1 completa (8 episódios), entrega em `historias\nivel-1\videos-finais\` |
+| `historias\segunda-vida` | PADRÃO DE VIDEOS 1 (narrador homem, voz Antonio, 18 falas) | Arco 1 em produção: Ep 1 e 2 prontos em `historias\segunda-vida\videos-finais\`; fontes das cenas em `_fonte\` |
 
 ## Estrutura
 ```
@@ -38,7 +39,7 @@ node_modules\                     puppeteer-core (render e folha)
 - **Revisar por quadros antes de renderizar** (folha de quadros) e conferir o vídeo depois (duração, volume perto de
   -20 dB, grade de quadros).
 - **Nunca apagar vídeo existente:** versão nova vai com `_v2`, `_v3`. A pasta `videos-finais` recebe cópias.
-- **Voz:** só `pt-BR-FranciscaNeural`. Nunca as vozes Multilingual (trocam de idioma e erram palavras).
+- **Voz:** `pt-BR-FranciscaNeural`, ou a voz que a história pedir em `historias\<h>\voz.txt` (a Segunda Vida usa `pt-BR-AntonioNeural`). Nunca as vozes Multilingual (trocam de idioma e erram palavras).
 - **Todo episódio termina com gancho** ("CONTINUA..." com o nome do próximo) e ganha abertura com recap.
 - **Ao fim de cada episódio, atualize a documentação:** `EPISODIO.md` (falas, tempos, coerência), a tabela da
   `HISTORIA.md` e, se nasceu uma regra ou peça nova que serve para outras histórias, o documento do padrão.

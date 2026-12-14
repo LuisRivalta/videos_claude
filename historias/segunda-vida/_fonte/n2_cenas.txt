@@ -1,0 +1,422 @@
+// ================= cenas =================
+const SC = __SC__;
+let FX;
+function play(E, i, u, d) { const t0 = E.SC[i]; E.S[i](t0 + u, u, d === undefined ? E.SC[i + 1] - t0 : d); }   // toca a cena i de um episodio
+function pausa(t, a) {   // icone de pausa (quadro congelado)
+  const k = pop(t, a, .3); if (k <= 0) return; screen(); ctx.save(); ctx.translate(W / 2, 330); ctx.scale(k, k); ctx.globalAlpha = .9;
+  rr(-70, -70, 140, 140, 28); ctx.fillStyle = 'rgba(10,10,16,.75)'; ctx.fill(); rect(-36, -40, 24, 80, '#fff'); rect(12, -40, 24, 80, '#fff'); ctx.restore();
+}
+const EP2 = (() => { const SC = [0.0, 3.37, 6.6, 10.04, 13.65, 18.08, 21.23, 24.8, 28.92, 32.03, 36.17, 40.4, 43.78, 46.63, 51.19, 54.67, 58.8, 63.28, 70.99];
+const LU = { roupa: 'farda', capacete: '#141418', cilindro: 1 };   // Luis equipado
+const subir = (x, o = {}) => homem(Object.assign({ x, y: escadaY(x), crouch: .4, lean: .32, walk: .8, ph: x * .045, stride: .4, mascara: 1, armA: 1.0, armB: .5 }, LU, o));
+function portaAndar(t, ab = 0, k = 1) {   // porta do 4o andar no patamar (fim da escada, chao em y -792)
+  sl(); rect(1100, -1330, 300, 540, '#241812');
+  ctx.save(); ctx.translate(1120, -1312); ctx.transform(1 - ab * .9, -ab * .15, 0, 1, 0, 0); rect(0, 0, 260, 520, '#5a3a24'); rect(20, 20, 220, 200, '#4a2e1c'); rect(20, 260, 220, 220, '#4a2e1c'); rect(222, 270, 18, 30, '#c9a040'); ctx.restore();
+  rr(1180, -1440, 140, 90, 10); ctx.fillStyle = '#2a2a30'; ctx.fill(); txt('4º', 1250, -1376, 60, '#e6d13c', 'center', 800);
+  if (ab > 0) { chama(1250, -792, 320, 520 * k, t, 80, .95); }
+}
+function escadaDesabada(t) {   // os degraus caidos viram um buraco em chamas
+  sl(); F('M -100 400 L -100 -40 L 120 -300 L 380 -420 L 560 -700 L 788 -792 L 788 400 Z', '#140806');
+  ctx.globalCompositeOperation = 'lighter'; glow(400, -100, 700, '255,100,30', .55); ctx.globalCompositeOperation = 'source-over';
+  for (const [x, w, h, s] of [[60, 260, 380, 1], [330, 300, 460, 2], [600, 260, 420, 3]]) chama(x, 120, w, h, t, 90 + s, .95);
+  ctx.save(); ctx.translate(300, -200); ctx.rotate(.5); rect(-260, -18, 520, 36, '#2a1a10'); ctx.restore(); ctx.save(); ctx.translate(560, -420); ctx.rotate(-.7); rect(-200, -16, 400, 32, '#2a1a10'); ctx.restore();
+  brasas(400, -100, 30, t, 800, 12, 1.1);
+}
+function carrega(x, y, t, o = {}) {   // Luis carregando a menina no colo (de perfil)
+  const r = homem(Object.assign({ x, y, armA: .75, armB: 1.0, farArmA: .7, farArmB: 1.1, mouth: 'closed', soot: 1, brow: .3 }, LU, o));
+  return r;
+}
+function meninaNoColo(r, t, s = .85) { const [hx, hy] = r.hand, sd = r.hand[0] > r.head[0] ? 1 : -1, L = 330 * s, cx = hx - sd * 50, cy = hy - 40;   // deitada nos bracos, cabeca no peito dele
+  meninaCorpo(cx + sd * L / 2, cy, s, t, { rot: -sd * PI / 2, mascara: 1, kick: .2 }); }
+function bracoTela(a, b, w, col, mao) {   // braco grosso em coordenadas de tela (cotovelo meio caido)
+  screen(); const m = [(a[0] + b[0]) / 2, Math.max(a[1], b[1]) + 30];
+  ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...m); ctx.lineTo(...b); ctx.stroke();
+  const f1 = [lerp(m[0], b[0], .55), lerp(m[1], b[1], .55)], f2 = [lerp(m[0], b[0], .72), lerp(m[1], b[1], .72)]; seg(...f1, ...f2, w * .98, '#e6d13c'); seg(...f1, ...f2, w * .34, '#dfe4ea');
+  circ(b[0], b[1], w * .42, mao);
+}
+function chaoRachando(k, t) {   // rachaduras brilhando no chao do apartamento (x 300 a 900)
+  sl(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 7; i++) { const x0 = 360 + i * 80; ctx.strokeStyle = `rgba(255,${130 + 60 * Math.sin(t * 8 + i)},40,${k})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, 4); ctx.lineTo(x0 + 30 * Math.sin(i * 2), 40 + 40 * k); ctx.lineTo(x0 - 20, 90 * k + 40); ctx.stroke(); }
+  glow(600, 40, 400, '255,110,30', .5 * k); ctx.globalCompositeOperation = 'source-over';
+}
+const SHOTS = [
+  // 1. A escada do predio era um forno.
+  (t, u) => {
+    const x = -260 + u * 110; svSet(x + 120, escadaY(x) - 320, .82);
+    escadaDentro(t, { calor: 1 }); subir(x);
+    gradeSV('fogo'); FX.fade = 1 - ease(tl(u, 0, .5));
+  },
+  // 2. Cada degrau, mais quente. (as botas, de perto)
+  (t, u) => {
+    const x = 120 + u * 60; svSet(x + 40, escadaY(x) - 80, 2.3);
+    escadaDentro(t, { calor: 1.3 }); subir(x, { walk: 1 });
+    gradeSV('fogo'); luzFogo(900, 400, 800, t);
+    const tp = Math.round(lerp(180, 320, ease(tl(u, .3, 2.2))));
+    medidor(u, .3, 'TEMPERATURA', tp + ' °C', tp / 600, 360, '255,130,60');
+  },
+  // 3. A fumaca descia pelo teto.
+  (t, u, d) => {
+    svSet(380, -760, .55);
+    escadaDentro(t, { fumaca: ease(tl(u, 0, d)) }); subir(260 + u * 40);
+    gradeSV('fogo');
+  },
+  // 4. Eu sabia a regra: fica baixo.
+  (t, u) => {
+    const x = 420 + u * 30; svSet(x + 80, escadaY(x) - 300, .9);
+    escadaDentro(t, { fumaca: 1 }); subir(x, { crouch: lerp(.4, .8, ease(tl(u, .3, .9))), lean: .5, walk: .4 });
+    gradeSV('fogo');
+    dica(u, .9, 'REGRA DO BOMBEIRO', 'FIQUE BAIXO', 400);
+  },
+  // 5. Quarto andar. A porta tava quente. (costas da mao na porta)
+  (t, u) => {
+    svSet(1050, -1150, 1.0);
+    escadaDentro(t, { fumaca: 1 }); portaAndar(t);
+    const k = ease(tl(u, .9, 1.5));
+    homem(Object.assign({ x: 930, y: -792, crouch: .3, lean: .25, armA: lerp(.8, 1.45, k), armB: lerp(.6, -.15, k), mascara: 1 }, LU));
+    gradeSV('fogo');
+    medidor(u, 1.4, 'PORTA', '410 °C', .7, 380, '255,90,60', true);
+  },
+  // 6. Eu arrombei com o ombro.
+  (t, u) => {
+    svSet(1080, -1150, 1.0);
+    escadaDentro(t, { fumaca: 1 });
+    const k = ease(tl(u, .5, .75)), ab = ease(tl(u, .7, .95));
+    portaAndar(t, ab, ease(tl(u, .75, 1.2)));
+    homem(Object.assign({ x: lerp(900, 1060, k), y: -792, crouch: .25, lean: lerp(.2, .55, k), armA: .2, armB: .3, farArmA: .3, mascara: 1, walk: k > 0 && k < 1 ? 1 : 0, ph: u * 12 }, LU));
+    if (u > .72 && u < 1.1) shake = [(hash(Math.floor(t * 30)) - .5) * 30, (hash(Math.floor(t * 30) + 1) - .5) * 20];
+    FX.flash = u > .72 ? .6 * (1 - tl(u, .72, 1.1)) : 0;
+    gradeSV('fogo'); if (u > .7) bigText('BAM!', 760, 520, 150, '#ffd27a', pop(u, .72, .3), -.1);
+  },
+  // 7. La dentro, tudo era laranja.
+  (t, u) => {
+    svSet(-620 + u * 40, -460, .6);
+    apto(t, { portaAberta: 1 });
+    homem(Object.assign({ x: -1190, y: 0, mascara: 1, armA: .2, headRot: -.05 }, LU));
+    gradeSV('fogo');
+  },
+  // 8. Ai eu ouvi um choro, debaixo da cama.
+  (t, u) => {
+    svSet(-80, -360, .82);
+    apto(t, { portaAberta: 1 });
+    homem(Object.assign({ x: -420, y: 0, crouch: .45, lean: .2, mascara: 1, headRot: ease(tl(u, .6, 1)) * .1 }, LU));
+    sl(); ctx.lineWidth = 7; for (let i = 0; i < 3; i++) { const k = ((u * .9 + i / 3) % 1); ctx.strokeStyle = `rgba(255,255,255,${(1 - k) * .8 * tl(u, .5, .8)})`; ctx.beginPath(); ctx.arc(160, -110, 60 + k * 220, PI * .85, PI * 1.25); ctx.stroke(); }
+    gradeSV('fogo');
+  },
+  // 9. Ela tinha uns seis anos. (debaixo da cama)
+  (t, u) => {
+    blurDraw(() => { svSet(-200, -150, 1.6); apto(t, { portaAberta: 1, semCama: 1 }); }, 10);
+    meninaBust({ x: W / 2, y: 900, s: 2.1, t, mouth: 'cry', worry: 1, tears: 1, soot: .6, lookX: .3 });
+    screen(); ctx.fillStyle = lgrad(0, 0, 0, 620, [[0, '#0a0604'], [.85, '#1a0e08'], [1, 'rgba(26,14,8,0)']]); ctx.fillRect(0, 0, W, 620);   // fundo da cama por cima
+    rect(0, 540, W, 40, '#3a2414');
+    luzFogo(80, 1100, 600, t); luzFogo(1000, 1000, 600, t + 1);
+    gradeSV('fogo'); nameTag(u, .3, 'Criança', '6 anos', 300);
+  },
+  // 10. Eu tirei a minha mascara e coloquei nela.
+  (t, u) => {
+    blurDraw(() => { svSet(0, -400, 1.0); apto(t, { portaAberta: 1 }); }, 12);
+    const tira = u > .55, poe = u > 1.25;
+    homemBust({ x: 380, y: 760, s: 1.75, roupa: 'farda', capacete: '#141418', cilindro: 1, mascara: !tira, soot: tira ? 1 : 0, mouth: tira ? 'grit' : 'neutral', browL: .3, tiltL: -.3, lookX: .5, lookY: .4, t });
+    meninaBust({ x: 760, y: 1080, s: 1.35, t, mouth: poe ? 'o' : 'cry', worry: 1, tears: poe ? 0 : 1, soot: .6, mascara: poe, lookX: -.5 });
+    if (u > .55 && u < .62) FX.flash = .25;
+    luzFogo(540, 1400, 700, t); gradeSV('fogo');
+  },
+  // 11. Calma. Eu vou te tirar daqui.
+  (t, u) => {
+    blurDraw(() => { svSet(300, -400, 1.0); apto(t, { portaAberta: 1 }); }, 14);
+    homemBust({ x: W / 2, y: 800, s: 2.3 + u * .04, roupa: 'farda', capacete: '#141418', cilindro: 1, soot: 1, mouth: u > .4 && u < 2.4 && Math.sin(u * 14) > 0 ? 'open' : 'neutral', open: .4, browL: .5, tiltL: -.6, lookY: .5, t, fire: 1 });
+    fumaca(200, 600, 140, t, 4, .4, .4); luzFogo(540, 1500, 800, t); gradeSV('fogo');
+  },
+  // 12. Mas a escada tinha desabado.
+  (t, u) => {
+    svSet(760, -1040, .72);
+    escadaDentro(t, { fumaca: 1 }); escadaDesabada(t); portaAndar(t, 1, .6);
+    const r = carrega(980, -792, t, { dir: -1, brow: .8, mouth: 'open', open: .5 }); meninaNoColo(r, t);
+    gradeSV('fogo');
+  },
+  // 13. So sobrou a janela.
+  (t, u) => {
+    svSet(300 + u * 50, -440, .78);
+    apto(t, { portaAberta: 1, fumaca: .5 });
+    const x = -200 + u * 260; const r = carrega(x, 0, t, { walk: .7, ph: u * 8 }); meninaNoColo(r, t);
+    gradeSV('fogo');
+  },
+  // 14. La embaixo, a escada do caminhao subia.
+  (t, u) => {
+    svSet(380, -620, .5);
+    predio(t, {}); caminhao(720, 330, .6, t, { sirene: 1, semEscada: 1 });
+    sl(); const len = lerp(380, 1005, eio(tl(u, .2, 2.4))), tip = escadaAerea(651, 42, 1.927, len, t);
+    homem({ x: tip[0] + 20, y: tip[1] + 34, s: .32, dir: -1, pal: 'ramos', roupa: 'farda', capacete: '#b8231f', armA: 2.4, armB: .2, noShadow: 1 });
+    sl(); ctx.save(); rr(190, -1130, 180, 190, 4); ctx.clip(); homem(Object.assign({ x: 280, y: -900, s: .3, mascara: 0, soot: 1, armA: 1.1, armB: 1.2, noShadow: 1 }, LU)); ctx.restore();   // Luis na janela
+    gradeSV('tarde');
+  },
+  // 15. O Sargento Ramos vinha na ponta.
+  (t, u) => {
+    svSet(0, -150, 1.0);
+    janelaFora(t);
+    ctx.save(); screen(); rr(240, 590, 600, 640, 8); ctx.clip();
+    homemBust({ x: 540, y: 850, s: 1.05, roupa: 'farda', capacete: '#141418', cilindro: 1, soot: 1, mouth: 'open', open: .4, lookY: 1, lookX: -.6, browL: .5, t }); ctx.restore();
+    const ry = lerp(1950, 1600, eout(tl(u, 0, 1.6)));
+    screen(); homemBust({ x: 300, y: ry, s: 1.0, pal: 'ramos', roupa: 'farda', capacete: '#b8231f', mouth: 'open', open: .6, lookY: -1, lookX: .4, browL: .6, t });
+    screen(); rect(0, ry + 230, 640, 40, '#b91f1c'); rect(0, ry + 330, 640, 40, '#b91f1c'); for (let i = 0; i < 6; i++) rect(30 + i * 110, ry + 230, 22, 200, '#b91f1c');   // grade do cesto
+    gradeSV('tarde'); nameTag(u, .4, 'Sgt. Ramos', 'na escada', 300);
+  },
+  // 16. Eu segurei ela firme e estiquei os bracos.
+  (t, u) => {
+    svSet(0, -150, 1.0);
+    janelaFora(t);
+    ctx.save(); screen(); rr(240, 590, 600, 640, 8); ctx.clip();
+    homemBust({ x: 540, y: 850, s: 1.05, roupa: 'farda', capacete: '#141418', cilindro: 1, soot: 1, mouth: 'grit', lookY: 1, lookX: -.5, browL: -.2, tiltL: .5, t }); ctx.restore();
+    const k = eio(tl(u, .2, 1.8)), gx = lerp(560, 470, k), gy = lerp(1080, 1230, k);
+    screen(); homemBust({ x: 230, y: 1740, s: 1.0, pal: 'ramos', roupa: 'farda', capacete: '#b8231f', mouth: 'open', open: .5, lookY: -1, lookX: .6, browL: .6, t });
+    screen(); rect(0, 1870, 560, 40, '#b91f1c'); for (let i = 0; i < 5; i++) rect(30 + i * 110, 1870, 22, 80, '#b91f1c');
+    meninaCorpo(gx, gy + 190, 1.15, t, { mascara: 1, armsUp: .3, kick: .5 });
+    bracoTela([270, 1150], [gx - 50, gy + 10], 80, '#c2a167', '#262428'); bracoTela([810, 1150], [gx + 50, gy + 10], 80, '#c2a167', '#262428');
+    gradeSV('tarde');
+  },
+  // 17. Ele pegou. Ela tava salva.
+  (t, u) => {
+    svSet(0, -150, 1.0);
+    janelaFora(t);
+    ctx.save(); screen(); rr(240, 590, 600, 640, 8); ctx.clip();
+    homemBust({ x: 540, y: 850, s: 1.05, roupa: 'farda', capacete: '#141418', cilindro: 1, soot: 1, mouth: u > .8 ? 'smile' : 'neutral', lookY: 1, lookX: -.5, browL: .4, tiltL: -.4, t }); ctx.restore();
+    fumaca(540, 640, 160, t, 9, .7, .5);
+    const dy = ease(tl(u, .4, 3)) * 160;
+    screen(); homemBust({ x: 300, y: 1600 + dy, s: 1.0, pal: 'ramos', roupa: 'farda', capacete: '#b8231f', mouth: 'grit', lookY: 0, lookX: .2, t });
+    meninaCorpo(520, 1720 + dy, .9, t, { mascara: 1, rot: -.15 });
+    bracoTela([360, 1900 + dy], [500, 1600 + dy], 88, '#c2a167', '#262428');
+    screen(); rect(0, 1830 + dy, 640, 40, '#b91f1c');
+    gradeSV('tarde');
+    cartao(u, .5, ['✔  RESGATE', 'VÍTIMA SALVA', 'criança  ·  6 anos'], 380, '90,230,130');
+  },
+  // 18. Ai o chao cedeu debaixo de mim. + CONTINUA
+  (t, u, d) => {
+    svSet(540, -420, .82);
+    const quebra = 1.15, cai = ease(tl(u, quebra, quebra + .9));
+    apto(t, { portaAberta: 1, fumaca: 1, semCama: 0 });
+    chaoRachando(tl(u, .2, quebra), t);
+    if (u > quebra) { sl(); rect(300, -4, 620, 900, '#100604'); chama(600, 500, 600, 700, t, 95, .9); }
+    homem(Object.assign({ x: 620, y: cai * 700, rot: cai * 1.2, armA: lerp(.3, 2.6, cai), armB: .2, farArmA: lerp(.2, 2.4, cai), soot: 1, mouth: u > quebra ? 'open' : 'closed', brow: u > quebra ? 1 : .2 }, LU));
+    if (u > quebra && u < quebra + .8) shake = [(hash(Math.floor(t * 30)) - .5) * 36, (hash(Math.floor(t * 30) + 2) - .5) * 30];
+    FX.flash = u > quebra ? .5 * (1 - tl(u, quebra, quebra + .4)) : 0;
+    gradeSV('fogo');
+    if (u > quebra + .3) FX.fade = ease(tl(u, quebra + .3, quebra + 1.0)) * .85 * (1 - ease(tl(u, d - 4.4, d - 4.0)));   // o CONTINUA tem fundo proprio
+    continua(u, d - 4.4, 'Episódio 3: A Voz');
+    FX.fade = Math.max(FX.fade, ease(tl(u, d - .5, d)));
+  },
+];
+
+return { S: SHOTS, SC }; })();
+const EP3 = (() => { const SC = [0.0, 3.62, 7.71, 11.11, 15.48, 18.99, 22.6, 26.58, 30.0, 34.12, 36.98, 41.5, 44.64, 48.03, 51.13, 54.24, 59.66, 64.47, 73.18];
+const LU = { roupa: 'farda', capacete: '#141418', cilindro: 1 };
+const X0 = 420;   // pes do Luis caido no 3o andar
+function caido(tf, o = {}) {   // Luis deitado de costas, cabeca para a esquerda, perna presa pela viga
+  homem(Object.assign({ x: X0, y: -46, rot: -PI / 2, armA: .6, armB: .4, farArmA: .2, soot: 1, eye: 'half', mouth: 'open', noShadow: 1 }, LU, o));
+}
+function viga(tf, frio) {   // viga caida em cima da perna, ainda queimando
+  sl(); ctx.save(); ctx.translate(X0 - 120, -70); ctx.rotate(-.12); rect(-260, -34, 520, 68, '#2a1a10'); rect(-260, -34, 520, 14, '#3a2416');
+  ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) glow(-200 + i * 100, 0, 60, '255,110,30', .5); ctx.globalCompositeOperation = 'source-over'; ctx.restore();
+  chama(X0 - 200, -96, 200, 160, tf, 120, frio ? .8 : .9); chama(X0 + 20, -100, 160, 120, tf, 121, .85);
+}
+function terceiro(tf, o = {}) { apto(tf, Object.assign({ portaAberta: 1, semCama: 1, fumaca: 1, porta: false }, o)); sl(); for (const [x, w, r] of [[-300, 260, .3], [900, 200, -.5], [100, 160, .8]]) { ctx.save(); ctx.translate(x, -20); ctx.rotate(r); rect(-w / 2, -16, w, 32, '#2a1a10'); ctx.restore(); } }
+function congela(t, a, b) { return t < a ? t : a + (t - a) * (1 - ease(tl(t, a, b))) * .5; }   // o tempo vai parando
+function maosBebe(t, u) {   // visao do bebe: duas maozinhas gorduchas
+  for (const sd of [-1, 1]) { const mx = 540 + sd * (260 + Math.sin(t * 2.3 + sd) * 30), my = 1450 + Math.sin(t * 3.1 + sd * 2) * 40;
+    ctx.save(); ctx.translate(mx, my); ctx.rotate(sd * .25 + Math.sin(t * 2 + sd) * .1);
+    rr(-110, 100, 220, 600, 100); ctx.fillStyle = '#efe4d0'; ctx.fill();   // manga do pano
+    ell(0, 40, 120, 130, '#f2c2a2'); for (let i = 0; i < 4; i++) { const a = -2.3 + i * .5 + Math.sin(t * 4 + i) * .08; ell(Math.cos(a) * 130, 40 + Math.sin(a) * 140, 34, 52, '#f2c2a2', a + PI / 2); }
+    ell(-sd * 120, 70, 34, 50, '#f2c2a2', sd * .8); ctx.globalAlpha = .25; S('M -50 60 Q 0 80 50 60', '#c98a6a', 6); ctx.globalAlpha = 1; ctx.restore(); }
+}
+function paisBorrados(t, k) {   // a mae e o pai, vistos de baixo, sem foco
+  const m = () => { ctx.save(); ctx.translate(380, 760 + Math.sin(t * 1.2) * 10);
+      F('M -260 600 C -250 300 -170 200 -60 180 L 60 180 C 170 200 250 300 260 600 Z', '#6a4a7a'); ell(0, 0, 150, 175, '#e8b896');
+      F('M -170 -40 C -180 -180 -60 -230 0 -230 C 70 -230 180 -180 170 -40 C 176 80 190 240 160 380 C 140 200 120 60 110 -40 C 60 -100 -60 -100 -110 -40 C -120 60 -140 200 -160 380 C -190 240 -176 80 -170 -40 Z', '#4a2a1a');
+      ell(-50, 10, 16, 20, '#2a1a12'); ell(50, 10, 16, 20, '#2a1a12'); S('M -40 80 Q 0 110 40 80', '#a05050', 8); ctx.restore(); };
+  const p = () => { ctx.save(); ctx.translate(760, 640 + Math.sin(t * 1.1 + 1) * 10);
+      F('M -280 600 C -270 300 -190 200 -70 180 L 70 180 C 190 200 270 300 280 600 Z', '#3a4a5a'); ell(0, 0, 150, 175, '#d8a07a');
+      F('M -150 20 C -150 150 -90 200 0 210 C 90 200 150 150 150 20 C 120 90 60 110 0 110 C -60 110 -120 90 -150 20 Z', '#3a2418');
+      F('M -150 -60 C -150 -190 -60 -220 0 -220 C 70 -220 150 -190 150 -60 C 110 -120 -110 -120 -150 -60 Z', '#3a2418');
+      ell(-50, -10, 14, 18, '#2a1a12'); ell(50, -10, 14, 18, '#2a1a12'); ctx.restore(); };
+  blurDraw(() => { quartoVharen(t); ctx.globalAlpha = k; m(); p(); ctx.globalAlpha = 1; }, 22);
+}
+function letrasCinza(t, a, txt1) {   // a fala da silhueta em letras de brasa
+  const k = ease(tl(t, a, a + .5)); if (k <= 0) return; screen(); ctx.save(); ctx.globalAlpha = k;
+  ctx.font = `900 120px ${UI}`; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(255,120,40,.95)'; ctx.shadowBlur = 40 + 10 * Math.sin(t * 6);
+  ctx.fillStyle = '#ffd8a0'; ctx.fillText(txt1, W / 2 + (hash(Math.floor(t * 12)) - .5) * 4, 380); ctx.shadowBlur = 0; ctx.restore();
+}
+const SHOTS = [
+  // 1. Eu cai no meio do fogo.
+  (t, u) => {
+    svSet(300, -420 + u * 180, .78); terceiro(t);
+    const k = ease(tl(u, 0, 1.05));
+    screen(); homem(Object.assign({ x: 560, y: lerp(-200, 1300, k), s: 1.15, rot: lerp(-.6, -1.5, k), armA: 2.6, armB: .3, farArmA: 2.3, mouth: 'open', brow: 1, soot: 1, noShadow: 1 }, LU));
+    screen(); for (let i = 0; i < 9; i++) { const y = lerp(-300 - hash(i) * 400, 1500 + hash(i + 3) * 200, k); ctx.save(); ctx.translate(120 + hash(i * 5) * 840, y); ctx.rotate(t * 3 + i); rect(-40 - hash(i) * 40, -16, 80 + hash(i) * 80, 32, '#2a1a10'); ctx.restore(); }
+    if (u < 1.05) speedLines(t, 10, .1); else { const v = u - 1.05; shake = [(hash(Math.floor(t * 30)) - .5) * 40 * (1 - tl(v, 0, .6)), (hash(Math.floor(t * 30) + 1) - .5) * 30 * (1 - tl(v, 0, .6))]; FX.flash = .6 * (1 - tl(v, 0, .35)); }
+    gradeSV('fogo'); FX.fade = 1 - ease(tl(u, 0, .3));
+  },
+  // 2. Sem mascara. Sem ar.
+  (t, u) => {
+    blurDraw(() => { svSet(0, -300, 1.2); terceiro(t); }, 12);
+    const tos = Math.sin(u * 9) > .3;
+    homemBust({ x: W / 2, y: 820, s: 2.25, rot: .18, roupa: 'farda', capacete: '#141418', cilindro: 1, soot: 1.2, mouth: tos ? 'cough' : 'open', open: .5, eyeL: tos ? .2 : .6, browL: .8, tiltL: -.7, t, headY: tos ? -8 : 0 });
+    screen(); fumaca(540, 900, 260, t, 13, .55, .4); fumaca(200, 1200, 200, t + 2, 14, .5, .4);
+    gradeSV('fogo');
+    const ar = 1 - ease(tl(u, .4, 2.6));
+    medidor(u, .3, 'AR', Math.round(ar * 100) + '%', ar, 360, '120,200,255', ar < .4);
+  },
+  // 3. Uma viga prendeu a minha perna.
+  (t, u) => {
+    svSet(X0 - 260, -170, 1.25 + u * .04); terceiro(t);
+    caido(t, { armA: .9 + Math.sin(u * 7) * .25, armB: .3, mouth: 'grit', brow: 1 });
+    viga(t);
+    gradeSV('fogo');
+  },
+  // 4. E eu pensei: pelo menos ela saiu. (lembranca)
+  (t, u) => {
+    svSet(0, -150, 1.0); janelaFora(t);
+    screen(); homemBust({ x: 300, y: 1700, s: 1.0, pal: 'ramos', roupa: 'farda', capacete: '#b8231f', mouth: 'smile', lookY: -.3, lookX: .4, t });
+    meninaCorpo(520, 1720, .9, t, { mascara: 1, rot: -.15 });
+    screen(); rect(0, 1870, 560, 40, '#b91f1c');
+    gradeSV('tarde'); flashbackLook(u, .3);
+  },
+  // 5. Ai o fogo ficou quieto.
+  (t, u, d) => {
+    const a = SC[4] + .3, tf = congela(t, a, a + 1.4);
+    svSet(X0 - 260, -200, 1.1); terceiro(tf);
+    caido(tf, { eye: u > 1 ? 'open' : 'half', brow: .5 });
+    viga(tf, 1);
+    gradeSV('fogo'); FX.gray = .5 * ease(tl(u, .3, 1.7));
+  },
+  // 6. Tudo parou, como uma foto.
+  (t, u) => {
+    const tf = SC[4] + 1.1;
+    svSet(250, -480, .66); terceiro(tf);
+    caido(tf, { eye: 'open', brow: .6 }); viga(tf, 1);
+    gradeSV('cinza'); FX.gray = .62;
+    screen(); ctx.globalAlpha = .06; for (let i = 0; i < 300; i++) rect(hash(i + Math.floor(t * 12) * 300) * W, hash(i * 3 + Math.floor(t * 12)) * H, 3, 3, '#fff'); ctx.globalAlpha = 1;
+    if (u < .25) FX.flash = .5 * (1 - u / .25);
+  },
+  // 7. E no meio das chamas, tinha alguem.
+  (t, u) => {
+    const tf = SC[4] + 1.1;
+    svSet(700, -480, .8); terceiro(tf);
+    sl(); cinzaFig(1150, 0, .9, t, { a: ease(tl(u, .4, 1.6)), glow: .8 });
+    chama(1150, 0, 300, 300, tf, 54, .9);   // a chama congelada na frente dele
+    gradeSV('cinza'); FX.gray = .55;
+  },
+  // 8. Uma silhueta feita de cinza.
+  (t, u) => {
+    const tf = SC[4] + 1.1;
+    blurDraw(() => { svSet(600, -500, .9); terceiro(tf); }, 8);
+    cinzaFig(W / 2, 1650, 1.75 + u * .03, t, { glow: 1 });
+    gradeSV('cinza'); FX.gray = .45;
+  },
+  // 9. Ela andou ate mim, sem se queimar.
+  (t, u, d) => {
+    const tf = SC[4] + 1.1, k = ease(tl(u, 0, d));
+    svSet(600, -480, .75 + k * .2); terceiro(tf);
+    sl(); cinzaFig(lerp(1100, 700, k), 0, .9 + k * .2, t, { walk: 1, ph: u * 4 });
+    chama(900, 0, 260, 260, tf, 57, .85);
+    gradeSV('cinza'); FX.gray = .55;
+  },
+  // 10. E disse o meu nome.
+  (t, u) => {
+    screen(); ctx.fillStyle = '#0c0807'; ctx.fillRect(0, 0, W, H);
+    cinzaRosto(W / 2, 820, 2.0 + u * .08, t);
+    gradeSV('cinza');
+  },
+  // 11. Luis. Finalmente.
+  (t, u) => {
+    screen(); ctx.fillStyle = '#0a0606'; ctx.fillRect(0, 0, W, H);
+    cinzaRosto(W / 2, 880, 2.6 + u * .1, t);
+    gradeSV('cinza'); letrasCinza(u, .15, 'LUÍS.');
+    const k2 = ease(tl(u, 1.0, 1.5)); if (k2 > 0) { screen(); ctx.save(); ctx.globalAlpha = k2; ctx.font = `900 96px ${UI}`; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(255,120,40,.95)'; ctx.shadowBlur = 36; ctx.fillStyle = '#ffd8a0'; ctx.fillText('FINALMENTE.', W / 2, 520); ctx.restore(); }
+    FX.glitch = u > 1.0 && u < 1.15 ? .6 : 0;
+  },
+  // 12. Eu quis perguntar quem era.
+  (t, u) => {
+    const tf = SC[4] + 1.1;
+    blurDraw(() => { svSet(X0 - 200, -200, 1.4); terceiro(tf); }, 12);
+    homemBust({ x: W / 2, y: 820, s: 2.3, rot: .2, roupa: 'farda', capacete: '#141418', cilindro: 1, soot: 1.2, mouth: Math.sin(u * 10) > 0 ? 'open' : 'neutral', open: .4, eyeL: .55, browL: .7, tiltL: -.6, lookX: .6, t });
+    gradeSV('cinza'); FX.gray = .5;
+  },
+  // 13. Mas tudo ficou escuro.
+  (t, u, d) => {
+    const tf = SC[4] + 1.1;
+    blurDraw(() => { svSet(X0 - 200, -200, 1.4); terceiro(tf); }, 12 + u * 10);
+    homemBust({ x: W / 2, y: 820, s: 2.3, rot: .2, roupa: 'farda', capacete: '#141418', cilindro: 1, soot: 1.2, mouth: 'neutral', eyeL: lerp(.5, 0, ease(tl(u, .2, d * .7))), browL: .3, t });
+    gradeSV('cinza'); FX.gray = .5;
+    const k = ease(tl(u, 0, d * .9)); screen(); const g = ctx.createRadialGradient(W / 2, 820, lerp(1300, 0, k), W / 2, 820, lerp(1500, 60, k)); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  },
+  // 14. Silencio.
+  (t, u) => { preto(); ecg(u, .3, 1, 900, '90,255,140'); },
+  // 15. Ate que eu senti frio.
+  (t, u) => {
+    preto();
+    screen(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 40; i++) { const k = (u * .15 + hash(i)) % 1; ctx.globalAlpha = .5 * Math.sin(k * PI) * tl(u, .3, 1); circ(hash(i * 3) * W, (hash(i * 7) * H + k * 200) % H, 2 + hash(i) * 3, '#cfe8ff'); }
+    ctx.globalAlpha = 1; glow(W / 2, 960, 600, '120,170,255', .12 * tl(u, .5, 1.5)); ctx.globalCompositeOperation = 'source-over';
+  },
+  // 16. Uma luz forte. Vozes que eu nao entendia.
+  (t, u) => {
+    paisBorrados(t, ease(tl(u, 1.2, 2.4)));
+    const luz = 1 - ease(tl(u, .1, 1.8)); screen(); ctx.fillStyle = `rgba(255,252,240,${luz})`; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter'; glow(W / 2, 760, 900, '255,240,210', .5 * luz + .15); ctx.globalCompositeOperation = 'source-over';
+    balaoGlifos(u, 2.0, 300, 330, 6, 3); balaoGlifos(u, 2.6, 780, 300, 5, 9);
+  },
+  // 17. Eu tentei me mexer, mas o meu corpo era pequeno.
+  (t, u) => {
+    paisBorrados(t, 1);
+    screen(); ctx.fillStyle = 'rgba(255,240,220,.12)'; ctx.fillRect(0, 0, W, H);
+    maosBebe(t, u);
+    vignette(.5, '40,24,10');
+  },
+  // 18. Eu tinha acabado de nascer. De novo. + CONTINUA
+  (t, u, d) => {
+    paisBorrados(t, 1);
+    screen(); ctx.globalCompositeOperation = 'lighter'; glow(W / 2, 900, 700, '255,190,110', .25); ctx.globalCompositeOperation = 'source-over';
+    maosBebe(t, u); vignette(.6, '40,24,10');
+    balaoGlifos(u, .6, 380, 330, 4, 21);
+    continua(u, d - 4.4, 'Episódio 4: Primeiro Fôlego');
+    FX.fade = ease(tl(u, d - .5, d));
+  },
+];
+
+return { S: SHOTS, SC }; })();
+const SHOTS = [
+  // 1. Só sobrou a janela.  (era o Ep 2, cena 13)
+  (t, u, d) => { play(EP2, 12, u, d); },
+  // 2. Lá embaixo, a escada do caminhão subia.  (era o Ep 2, cena 14)
+  (t, u, d) => { play(EP2, 13, u, d); },
+  // 3. O Sargento Ramos vinha na ponta.  (era o Ep 2, cena 15)
+  (t, u, d) => { play(EP2, 14, u, d); },
+  // 4. Eu segurei ela firme e estiquei os braços.  (era o Ep 2, cena 16)
+  (t, u, d) => { play(EP2, 15, u, d); },
+  // 5. Ele pegou. Ela tava salva.  (era o Ep 2, cena 17)
+  (t, u, d) => { play(EP2, 16, u, d); },
+  // 6. Aí o chão cedeu debaixo de mim.  (era o Ep 2, cena 18)
+  (t, u, d) => { play(EP2, 17, u, 99); },
+  // 7. Eu caí no meio do fogo.  (era o Ep 3, cena 1)
+  (t, u, d) => { play(EP3, 0, u, d); },
+  // 8. Sem máscara. Sem ar.  (era o Ep 3, cena 2)
+  (t, u, d) => { play(EP3, 1, u, d); },
+  // 9. E eu pensei: pelo menos ela saiu.  (era o Ep 3, cena 4)
+  (t, u, d) => { play(EP3, 3, u, d); },
+  // 10. Tudo parou, como uma foto.  (era o Ep 3, cena 6)
+  (t, u, d) => { play(EP3, 5, u, d); },
+  // 11. E no meio das chamas, tinha alguém.  (era o Ep 3, cena 7)
+  (t, u, d) => { play(EP3, 6, u, d); },
+  // 12. Uma silhueta feita de cinza.  (era o Ep 3, cena 8)
+  (t, u, d) => { play(EP3, 7, u, d); },
+  // 13. E disse o meu nome.  (era o Ep 3, cena 10)
+  (t, u, d) => { play(EP3, 9, u, d); },
+  // 14. Luís. Finalmente.  (era o Ep 3, cena 11)
+  (t, u, d) => { play(EP3, 10, u, d); },
+  // 15. Mas tudo ficou escuro.  (era o Ep 3, cena 13)
+  (t, u, d) => { play(EP3, 12, u, d); },
+  // 16. Uma luz forte. Vozes que eu não entendia.  (era o Ep 3, cena 16)
+  (t, u, d) => { play(EP3, 15, u, d); },
+  // 17. Eu tentei me mexer, mas o meu corpo era pequeno.  (era o Ep 3, cena 17)
+  (t, u, d) => { play(EP3, 16, u, d); },
+  // 18. Eu tinha acabado de nascer. De novo.  (era o Ep 3, cena 18)
+  (t, u, d) => { play(EP3, 17, u, 99); continua(u, d - 4.4, 'Episódio 3: Primeiro Fôlego'); FX.fade = Math.max(FX.fade, ease(tl(u, d - .5, d)));},
+];

@@ -1,0 +1,132 @@
+// ================= fogo, fumaca, brasas =================
+// chama: base em (x, y), largura w, altura h. tf = tempo (congele passando um valor fixo).
+function chama(x, y, w, h, tf, seed = 0, a = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = a;
+  ctx.globalCompositeOperation = 'lighter'; glow(0, -h * .35, Math.max(w, h) * .9, '255,110,30', .28); ctx.globalCompositeOperation = 'source-over';
+  const lng = (k, col, sc) => { const n = 5; ctx.beginPath(); ctx.moveTo(-w / 2 * sc, 0);
+    for (let i = 0; i <= n; i++) { const u = i / n, px = (u - .5) * w * sc, ph = tf * (5 + hash(seed + i) * 3) + hash(seed + i * 7) * 9;
+      const hh = h * sc * (.45 + .55 * Math.sin(u * PI)) * (.75 + .25 * Math.sin(ph)) * (1 - k * .1);
+      const tx = px + Math.sin(ph * .7 + i) * w * .12;
+      ctx.quadraticCurveTo(px - w * .08 * sc, -hh * .5, tx, -hh); ctx.quadraticCurveTo(px + w * .08 * sc, -hh * .45, (u + .5 / n - .5) * w * sc, -h * .12 * sc); }
+    ctx.lineTo(w / 2 * sc, 0); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
+  lng(0, lgrad(0, 0, 0, -h, [[0, 'rgba(200,40,10,.95)'], [.6, 'rgba(240,90,20,.85)'], [1, 'rgba(255,140,40,0)']]), 1);
+  lng(1, lgrad(0, 0, 0, -h * .8, [[0, 'rgba(255,150,30,1)'], [.7, 'rgba(255,190,60,.8)'], [1, 'rgba(255,220,120,0)']]), .72);
+  lng(2, lgrad(0, 0, 0, -h * .5, [[0, 'rgba(255,250,210,1)'], [1, 'rgba(255,230,140,0)']]), .42);
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function fumaca(x, y, r, tf, seed = 0, a = .8, rise = 1, col = '40,36,38') {   // coluna de fumaca subindo de (x, y)
+  for (let i = 0; i < 9; i++) { const u = (tf * (.08 + hash(seed + i) * .06) + hash(seed + i * 3)) % 1;
+    const px = x + Math.sin(tf * .5 + i * 1.7) * r * .4 + u * r * .8 * (hash(seed + i * 5) - .3), py = y - u * r * 5 * rise, rr2 = r * (.5 + u * 1.3);
+    const g = ctx.createRadialGradient(px, py, 0, px, py, rr2); g.addColorStop(0, `rgba(${col},${a * (1 - u) * .9})`); g.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.fillRect(px - rr2, py - rr2, rr2 * 2, rr2 * 2); }
+}
+function tetoFumaca(x0, x1, y, esp, tf, a = .9) {   // camada de fumaca encostada no teto (y = teto)
+  const g = lgrad(0, y, 0, y + esp, [[0, `rgba(22,18,20,${a})`], [.7, `rgba(40,34,36,${a * .7})`], [1, 'rgba(40,34,36,0)']]);
+  ctx.fillStyle = g; ctx.fillRect(x0, y, x1 - x0, esp);
+  for (let i = 0; i < 12; i++) { const px = lerp(x0, x1, (i + .5) / 12) + Math.sin(tf * .4 + i) * 40, py = y + esp * .75 + Math.sin(tf * .7 + i * 2) * 20, r = esp * .45;
+    const gg = ctx.createRadialGradient(px, py, 0, px, py, r); gg.addColorStop(0, `rgba(30,26,28,${a * .6})`); gg.addColorStop(1, 'rgba(30,26,28,0)'); ctx.fillStyle = gg; ctx.fillRect(px - r, py - r, 2 * r, 2 * r); }
+}
+function brasas(cx, cy, n, tf, spread, seed = 0, rise = 1, a = 1) {   // faiscas laranja subindo
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) { const u = (tf * (.25 + hash(seed + i) * .35) + hash(seed + i * 3)) % 1;
+    const x = cx + (hash(seed + i * 7) - .5) * spread + Math.sin(tf * 2 + i) * 18, y = cy - u * 600 * rise;
+    ctx.globalAlpha = Math.sin(u * PI) * a; circ(x, y, 2.5 + hash(i + seed) * 3.5, '#ffd27a'); glow(x, y, 14, '255,140,40', .6); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+function luzFogo(x, y, r, tf, a = 1) {   // luz quente tremendo (use em coordenadas de tela)
+  ctx.globalCompositeOperation = 'lighter'; glow(x, y, r * (1 + .05 * Math.sin(tf * 13) + .04 * Math.sin(tf * 7.3)), '255,120,40', .32 * a); ctx.globalCompositeOperation = 'source-over';
+}
+
+// ================= tratamento de cor (Segunda Vida) =================
+function gradeSV(modo = 'dia') {
+  screen();
+  const M = { manha: ['#c9d4f0', '#8a93b8', 'rgba(255,170,110,.3)', 'rgba(40,50,110,.4)'], dia: ['#fff6ea', '#c9c0d0', 'rgba(255,200,150,.25)', 'rgba(60,60,110,.3)'],
+              tarde: ['#ffe8d0', '#b8a0a0', 'rgba(255,160,90,.35)', 'rgba(70,40,60,.35)'], fogo: ['#ffd8b0', '#7a4a40', 'rgba(255,110,40,.4)', 'rgba(60,10,10,.45)'],
+              cinza: ['#d8d0cc', '#605858', 'rgba(255,120,60,.2)', 'rgba(20,16,16,.5)'] }[modo];
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = lgrad(0, 0, 0, H, [[0, M[0]], [1, M[1]]]); ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = lgrad(0, 0, 0, H, [[0, M[2]], [1, M[3]]]); ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
+  vignette(modo === 'fogo' ? .7 : .55, modo === 'fogo' ? '30,6,4' : '14,12,24');
+  ctx.fillStyle = lgrad(0, 1450, 0, H, [[0, 'rgba(10,8,14,0)'], [1, 'rgba(10,8,14,.25)']]); ctx.fillRect(0, 1450, W, H - 1450);
+}
+function blurDraw(fn, blur) {   // desenha um cenario num buffer e cola desfocado (fundo de close)
+  const keep = ctx; ctx = bgc.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); fn(); ctx = keep;
+  screen(); ctx.filter = `blur(${blur}px)`; ctx.drawImage(bgc, -60, -60, W + 120, H + 120); ctx.filter = 'none';
+}
+function preto(a = 1) { screen(); ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.fillRect(0, 0, W, H); }
+
+// ================= interface (Segunda Vida) =================
+const UIC = '120,200,255';   // azul frio da interface
+function cartao(t, a, linhas, y = 380, col = UIC) {   // painel de informacao: [titulo, linha grande, linha pequena]
+  const k = pop(t, a, .4); if (k <= 0) return; screen(); ctx.save(); ctx.translate(W / 2, y); ctx.scale(k * .9, k * .9);
+  ctx.shadowColor = `rgba(${col},.5)`; ctx.shadowBlur = 40; panel(-430, -140, 860, 280, 30, 'rgba(8,12,22,.9)', `rgba(${col},.85)`); ctx.shadowBlur = 0;
+  rr(-430, -140, 860, 76, [30, 30, 0, 0]); ctx.fillStyle = `rgba(${col},.16)`; ctx.fill();
+  txt(linhas[0], 0, -88, 38, `rgb(${col})`, 'center', 800); txt(linhas[1], 0, 22, 76, '#fff', 'center', 800); if (linhas[2]) txt(linhas[2], 0, 96, 40, '#c8d2e6', 'center', 600);
+  ctx.restore();
+}
+function relogio(t, a, hh, y = 380, col = '255,90,80') {
+  const k = pop(t, a); if (k <= 0) return; screen(); ctx.save(); ctx.translate(W / 2, y); ctx.scale(k, k);
+  panel(-220, -96, 440, 192, 30, 'rgba(14,8,10,.85)', `rgba(${col},.6)`); ctx.shadowColor = `rgba(${col},.9)`; ctx.shadowBlur = 30;
+  txt(Math.floor(t * 2) % 2 ? hh : hh.replace(':', ' '), 0, 48, 136, `rgb(${col})`, 'center', 700); ctx.shadowBlur = 0; ctx.restore();
+}
+function ocorrencia(t, a) {   // painel da central: incendio, mapa e ponto piscando
+  const k = pop(t, a, .45); if (k <= 0) return; screen(); ctx.save(); ctx.translate(W / 2, 640); ctx.scale(k * .9, k * .9);
+  const blink = Math.floor(t * 3) % 2;
+  ctx.shadowColor = 'rgba(255,60,50,.6)'; ctx.shadowBlur = 50; panel(-450, -470, 900, 940, 34, 'rgba(14,8,10,.93)', '#ff4a3d'); ctx.shadowBlur = 0;
+  rr(-450, -470, 900, 110, [34, 34, 0, 0]); ctx.fillStyle = blink ? 'rgba(255,60,50,.35)' : 'rgba(255,60,50,.18)'; ctx.fill();
+  txt('⚠  OCORRÊNCIA', 0, -396, 54, '#ff6a5e', 'center', 800);
+  txt('INCÊNDIO EM PRÉDIO', 0, -290, 64, '#fff', 'center', 800);
+  txt('Zona Leste  ·  4º andar  ·  vítima no local', 0, -226, 34, '#ffb8a8', 'center', 600);
+  ctx.save(); rr(-400, -180, 800, 600, 20); ctx.clip(); rect(-400, -180, 800, 600, '#1b1d24');
+  ctx.strokeStyle = '#2c303b'; ctx.lineWidth = 18; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(-420, -160 + i * 80 + (i % 2) * 30); ctx.lineTo(420, -180 + i * 70); ctx.stroke(); }
+  ctx.lineWidth = 26; ctx.strokeStyle = '#3a3f4d'; ctx.beginPath(); ctx.moveTo(-420, 300); ctx.lineTo(420, -60); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-120, -200); ctx.lineTo(60, 440); ctx.stroke();
+  const pr = tl(t, a + .3, a + 1.6); ctx.setLineDash([24, 18]); ctx.lineWidth = 10; ctx.strokeStyle = '#4fb4ff'; ctx.beginPath(); ctx.moveTo(-330, 360); ctx.lineTo(lerp(-330, 180, pr), lerp(360, 40, pr)); ctx.stroke(); ctx.setLineDash([]);
+  circ(-330, 360, 18, '#4fb4ff');
+  ctx.globalCompositeOperation = 'lighter'; glow(180, 40, 120 + 30 * Math.sin(t * 6), '255,70,50', .7); ctx.globalCompositeOperation = 'source-over';
+  F('M 180 40 C 150 0 140 -30 140 -50 C 140 -76 160 -96 180 -96 C 200 -96 220 -76 220 -50 C 220 -30 210 0 180 40 Z', '#ff4a3d'); circ(180, -52, 14, '#fff');
+  ctx.restore(); ctx.restore();
+}
+function dica(t, a, titulo, texto, y = 420, col = '255,210,80') {
+  const k = pop(t, a, .4); if (k <= 0) return; screen(); ctx.save(); ctx.translate(W / 2, y); ctx.scale(k * .9, k * .9);
+  ctx.font = `800 70px ${UI}`; const w = Math.max(560, ctx.measureText(texto).width + 120);
+  ctx.shadowColor = `rgba(${col},.55)`; ctx.shadowBlur = 36; panel(-w / 2, -110, w, 220, 28, 'rgba(14,12,8,.9)', `rgb(${col})`); ctx.shadowBlur = 0;
+  txt(titulo, 0, -40, 40, `rgb(${col})`, 'center', 800); txt(texto, 0, 60, 70, '#fff', 'center', 800); ctx.restore();
+}
+function medidor(t, a, nome, valor, k2, y = 360, col = '255,110,60', alerta) {   // barra com nome e valor (temperatura, ar)
+  const k = pop(t, a, .4); if (k <= 0) return; screen(); ctx.save(); ctx.translate(W / 2, y); ctx.scale(k * .9, k * .9);
+  panel(-420, -90, 840, 180, 26, 'rgba(12,10,12,.88)', `rgba(${col},.7)`);
+  txt(nome, -380, -24, 40, `rgb(${col})`, 'left', 800); txt(valor, 380, -22, 52, '#fff', 'right', 800);
+  bar(-380, 20, 760, 40, k2, `rgb(${col})`, alerta ? '#ff2a2a' : `rgb(${col})`, 'rgba(255,255,255,.08)');
+  if (alerta && Math.floor(t * 4) % 2) { ctx.lineWidth = 6; ctx.strokeStyle = '#ff2a2a'; rr(-420, -90, 840, 180, 26); ctx.stroke(); }
+  ctx.restore();
+}
+function ecg(t, a, plano, y = 760, col = '90,255,140') {   // monitor cardiaco; plano = 0..1 vira linha reta
+  const k = clamp((t - a) / .4); if (k <= 0) return; screen(); ctx.save(); ctx.globalAlpha = k;
+  ctx.strokeStyle = `rgba(${col},.9)`; ctx.lineWidth = 7; ctx.shadowColor = `rgba(${col},.9)`; ctx.shadowBlur = 20; ctx.beginPath();
+  for (let x = 0; x <= W; x += 6) { const ph = ((x / W) * 3 - t * .9) % 1, b = ph < 0 ? ph + 1 : ph;
+    let v = 0; if (b > .4 && b < .44) v = -40; else if (b >= .44 && b < .48) v = 160; else if (b >= .48 && b < .52) v = -60; else if (b > .6 && b < .7) v = 20 * Math.sin((b - .6) * 31.4);
+    ctx.lineTo(x, y - v * (1 - plano)); }
+  ctx.stroke(); ctx.shadowBlur = 0; ctx.restore();
+}
+function balaoGlifos(t, a, x, y, n, seed) {   // fala numa lingua desconhecida (Vharen): glifos que ninguem entende
+  const k = pop(t, a, .35); if (k <= 0) return; screen(); ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  panel(-200, -70, 400, 120, 50, 'rgba(255,248,236,.85)', 'rgba(255,255,255,.6)'); F('M -20 48 L 10 48 L -30 90 Z', 'rgba(255,248,236,.85)');
+  ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const gx = -160 + i * (320 / (n - 1 || 1)), h = hash(seed + i);
+    ctx.beginPath(); ctx.moveTo(gx - 12, -30); ctx.quadraticCurveTo(gx + 16 * (h - .5) * 2, -10, gx - 8 + h * 16, 10); if (h > .4) { ctx.moveTo(gx - 14, -2); ctx.lineTo(gx + 12, -6); } if (h > .7) { ctx.moveTo(gx + 6, -30); ctx.arc(gx + 6, -30, 5, 0, TAU); } ctx.stroke(); }
+  ctx.restore();
+}
+function continua(t, a, prox) {   // gancho: CONTINUA... + proximo episodio
+  window.NOSUB = t > a + .2;
+  const k = ease(tl(t, a, a + .5)); if (k <= 0) return; screen(); ctx.fillStyle = `rgba(0,0,0,${.78 * k})`; ctx.fillRect(0, 0, W, H);
+  bigText('CONTINUA...', W / 2, 860, 130, '#fff', back(tl(t, a + .1, a + .6)));
+  const k2 = pop(t, a + .7, .4); if (k2 > 0) { ctx.save(); ctx.translate(W / 2, 1010); ctx.scale(k2, k2); txt(prox, 0, 0, 58, '#7fd0ff', 'center', 800, ['#0a0a12', 10]); ctx.restore(); }
+}
+function titulo(t, a, ep) {   // cartao do titulo da serie (aberturas)
+  if (t < a) return; window.NOSUB = true; FX.fade = FX.gray = FX.glitch = 0; screen();
+  ctx.fillStyle = lgrad(0, 0, 0, H, [[0, '#07080e'], [.55, '#141220'], [1, '#05050a']]); ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter'; glow(W / 2, 980, 760, '255,100,40', .3); glow(W / 2, 760, 520, '90,170,255', .22); ctx.globalCompositeOperation = 'source-over';
+  brasas(W / 2, 1400, 40, t, 900, 7, 1.2);
+  const k = back(tl(t, a, a + .45)); bigText('SEGUNDA', W / 2, 780, 170, '#ffffff', k, 0); bigText('VIDA', W / 2, 950, 210, '#ffb347', back(tl(t, a + .12, a + .57)), 0);
+  const k2 = pop(t, a + .5, .35); if (k2 > 0) { ctx.save(); ctx.translate(W / 2, 1110); ctx.scale(k2, k2); txt(ep, 0, 0, 60, '#cfe6ff', 'center', 800, ['#0a0a12', 10]); ctx.restore(); }
+}
