@@ -1,12 +1,13 @@
 // [CLAUDE-CODE-AUDIT]
-// ID                 : 20261222-162736-70a4
+// ID                 : 20261222-171540-3589
 // Tipo de item       : Arquivo JavaScript
 // Autores            : luisgfr; MS125; Claude Code
 // Titulo             : Motor de lutas do O Falso
 // Assunto            : Calcula o ponto de contato das armas e mede a luta
 // Origem             : iniciativa do Claude
-// Motivo             : O usuario reclamou de espadas que colidem sem se encontrar e de golpes sem sentido
+// Motivo             : O rastro quebrava a pagina quando o lutador soltava a arma no meio do golpe
 // Criado em          : 2026-12-22 16:27:36
+// Ultima modificacao : 2026-12-22 17:15:40
 // Registro           : C:\Users\luisgfr\biblioteca-claude\logs\claude-auditoria.log
 // [/CLAUDE-CODE-AUDIT]
 // O Falso: motor das lutas das Partes 3 e 4. As armas se encontram por conta, não no olho, e checaLuta() mede tudo.
@@ -64,7 +65,7 @@ function faiscas(l, w) {
 }
 // rastro da arma nos últimos .1 s; chame dentro de inCam, antes do corpo. ini/fim = trecho da arma
 function rastro(L, t, ini = .45, cor = '255,255,255', forca = .5) {
-  const N = 9, E = []; for (let j = 0; j <= N; j++) E.push(cEst(L, t - j * .011).arma); if (!E[0]) return; const v = Math.hypot(E[0][1][0] - E[1][1][0], E[0][1][1] - E[1][1][1]) / .011; if (v < 1300) return; const k = Math.min(1, (v - 1300) / 1500), m = q => [lerp(q[0][0], q[1][0], ini), lerp(q[0][1], q[1][1], ini)];
+  const N = 9, E = []; for (let j = 0; j <= N; j++) E.push(cEst(L, t - j * .011).arma); if (E.some(q => !q)) return; const v = Math.hypot(E[0][1][0] - E[1][1][0], E[0][1][1] - E[1][1][1]) / .011; if (v < 1300) return; const k = Math.min(1, (v - 1300) / 1500), m = q => [lerp(q[0][0], q[1][0], ini), lerp(q[0][1], q[1][1], ini)];
   for (let j = 0; j < N; j++) { const a = E[j], b = E[j + 1]; if (!a || !b) return; g.fillStyle = `rgba(${cor},${forca * k * (1 - j / N)})`; g.beginPath(); g.moveTo(...a[1]); g.lineTo(...b[1]); g.lineTo(...m(b)); g.lineTo(...m(a)); g.fill(); }
 }
 // sons da luta para window.SONS: [segundo do episódio, tipo, volume?]

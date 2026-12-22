@@ -1,13 +1,13 @@
 // [CLAUDE-CODE-AUDIT]
-// ID                 : 20261222-123907-636a
+// ID                 : 20261222-173045-e3fc
 // Tipo de item       : Arquivo JavaScript
 // Autores            : luisgfr; MS125; Claude Code
 // Titulo             : Pecas de desenho de O Falso
 // Assunto            : Biblioteca de desenho em canvas usada pelas cenas da serie O Falso
 // Origem             : iniciativa do Claude
-// Motivo             : Os pilares da ponte acabavam no meio da agua quando a camera ficava longe
+// Motivo             : A petala desenhada em escala minuscula deixava alguns quadros do video totalmente brancos
 // Criado em          : 2026-12-22 09:13:49
-// Ultima modificacao : 2026-12-22 12:39:07
+// Ultima modificacao : 2026-12-22 17:30:45
 // Registro           : C:\Users\luisgfr\biblioteca-claude\logs\claude-auditoria.log
 // [/CLAUDE-CODE-AUDIT]
 // Peças de desenho de O Falso (canvas 2D). Cada cena.html carrega este arquivo antes do próprio script.
@@ -283,7 +283,7 @@ const CHAO = 1190;
 const inCam = (c, d, fn) => { g.save(); g.translate(540 + (c.sx || 0) * d, CHAO + (c.sy || 0) * d); const z = lerp(1, c.z, d); g.rotate(c.r || 0); g.scale(z, z); g.translate(-c.cx * d, 0); fn(); g.restore(); };
 const nuvem = (x, y, s, a) => { g.fillStyle = `rgba(255,255,255,${a})`; for (let j = 0; j < 4; j++) { g.beginPath(); g.ellipse(x + j * 70 * s, y - (j % 2) * 18 * s, (95 - j * 9) * s, 19 * s, 0, 0, 7); g.fill(); } };
 function flocos(t, tipo, n = 70) {            // a mesma partícula é neve num mundo e pétala no outro
-  for (let i = 0; i < n; i++) { const q = hash(i + 11), y = ((t * (90 + q * 90) + hash(i + 200) * 2100) % 2100) - 90, x = ((hash(i + 400) * 1300 + t * 34 + Math.sin(t * 1.3 + i) * 34) % 1300) - 110, s = 5 + q * 8; if (tipo === 'neve') { g.fillStyle = `rgba(255,255,255,${.6 + q * .4})`; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } else if (i % 2) { g.save(); g.translate(x, y); g.rotate(t * (1 + q) + i); g.scale(s * 1.5, s * (.5 + .4 * Math.sin(t * 3 + i))); g.fillStyle = i % 3 ? '#ffc2d4' : '#fff0f4'; g.beginPath(); g.moveTo(-1, 0); g.quadraticCurveTo(0, -1.1, 1, -.2); g.lineTo(.75, 0); g.lineTo(1, .2); g.quadraticCurveTo(0, 1.1, -1, 0); g.fill(); g.restore(); } }
+  for (let i = 0; i < n; i++) { const q = hash(i + 11), y = ((t * (90 + q * 90) + hash(i + 200) * 2100) % 2100) - 90, x = ((hash(i + 400) * 1300 + t * 34 + Math.sin(t * 1.3 + i) * 34) % 1300) - 110, s = 5 + q * 8; if (tipo === 'neve') { g.fillStyle = `rgba(255,255,255,${.6 + q * .4})`; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } else if (i % 2) { g.save(); g.translate(x, y); g.rotate(t * (1 + q) + i); g.fillStyle = i % 3 ? '#ffc2d4' : '#fff0f4'; g.beginPath(); g.ellipse(0, 0, s * 1.35, s * (.36 + .22 * Math.sin(t * 3 + i)), 0, 0, 7); g.fill(); g.restore(); } }
 }
 
 // ================= neve com o pinheiro =================

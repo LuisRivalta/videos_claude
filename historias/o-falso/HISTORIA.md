@@ -12,7 +12,7 @@ Kaito fingia ser samurai para ter o que comer, até que Naoki, um nobre que nunc
 |---|---|---|---|
 | 1 | O Falso Samurai | 40 para 39 | v4 (147,2 s), em `ep01-o-falso-samurai\`; v1 a v3 ("A Espada de Bambu") ficam guardadas em `ep01-a-espada-de-bambu\` |
 | 2 | O Inverno | sem contador | v5 (150 s, só o treino), em `ep02-o-inverno-v4\`; aprovada ("boa"); a v3 (empurrão no pinheiro e ponte) foi recusada e fica guardada em `ep02-o-inverno\` |
-| 3 | A Dívida | 40 para 33 | em produção, em `ep03-v5\`. A antiga "A Ponte" (v4, em `ep03-a-ponte\`) foi aposentada: empurrava o gigante e o motivo da ponte não ficava claro |
+| 3 | A Dívida | 40 para 33 | pronta (v5), aguardando opinião do usuário; pasta `ep03-v5\`. A antiga "A Ponte" (v4, em `ep03-a-ponte\`) foi aposentada: empurrava o gigante e o motivo da ponte não ficava claro |
 | 4 | Sem Armadura | 33 para 0 | em produção, em `ep04\`; conclui a ponte e a temporada |
 
 ## Desenho: `_fonte\pecas.js`

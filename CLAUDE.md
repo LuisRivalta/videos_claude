@@ -17,11 +17,11 @@ documentado em `padroes\`.
 |---|---|---|
 | `historias\nivel-1` | PADRÃO DE VIDEOS 1 | Temporada 1 completa (8 episódios), entrega em `historias\nivel-1\videos-finais\` |
 | `historias\segunda-vida` | PADRÃO DE VIDEOS 1 (narrador homem, voz Antonio, 16–18 falas) | Arco 1 em produção: Ep 1 a 15 prontos em `historias\segunda-vida\videos-finais\`; fontes das cenas em `_fonte\` |
-| `historias\o-falso` | PADRÃO DE VIDEOS 1 (narrador homem, 24 fps, desenho em `_fonte\pecas.js`, lutas em `_fonte\combate.js`) | Temporada 1 (4 partes): Parte 1 ("O Falso Samurai", v4) e Parte 2 ("O Inverno", v5) aprovadas; Parte 3 ("A Dívida", pasta `ep03-v5`) e Parte 4 ("Sem Armadura", pasta `ep04`) em produção; vídeos em `historias\o-falso\videos-finais\` |
+| `historias\o-falso` | PADRÃO DE VIDEOS 1 (narrador homem, 24 fps, desenho em `_fonte\pecas.js`, lutas em `_fonte\combate.js`) | Temporada 1 (4 partes): Parte 1 ("O Falso Samurai", v4) e Parte 2 ("O Inverno", v5) aprovadas; Parte 3 ("A Dívida", v5, pasta `ep03-v5`) pronta, aguardando opinião do usuário; Parte 4 ("Sem Armadura", pasta `ep04`) em produção; vídeos em `historias\o-falso\videos-finais\` |
 | `historias\esfera-infinita` | Nenhum: 3D em three.js, ASMR em loop sem voz nem legenda (ver `HISTORIA.md`) | **Aprovado**: vídeo completo (62 s) em `historias\esfera-infinita\videos-finais\` |
 | `historias\dentro-do-ovo` | Nenhum: mesma pegada da Esfera infinita (3D, ASMR em loop; usa o `filmar` dela) | Vídeo completo (52 s) em `historias\dentro-do-ovo\videos-finais\`, aguardando opinião do usuário |
 | `historias\motosserra` | Nenhum: explicador 3D narrado, parte única (usa o `filmar` da Esfera infinita) | "A Motosserra Não Serra" (61 s) em `historias\motosserra\videos-finais\`, aguardando opinião do usuário |
-| `historias\academia-de-valen` | Nenhum: 3D com bonecos estilo Roblox, luta de espada, uma voz por personagem (usa o `filmar` da Esfera infinita) | Teste do duelo (v3, 19 s) em `historias\academia-de-valen\ep00-teste-duelo\videos\`, aguardando opinião do usuário |
+| `historias\academia-de-valen` | Nenhum: 3D com bonecos estilo Roblox, luta de espada, uma voz por personagem (usa o `filmar` da Esfera infinita) | Ep 1 ("A Espada Velha", 77 s) e Ep 2 ("Foi Sorte", 83 s) em `historias\academia-de-valen\videos-finais\`, aguardando opinião do usuário |
 
 ## Estrutura
 ```

@@ -1,13 +1,13 @@
 // [CLAUDE-CODE-AUDIT]
-// ID                 : 20261222-155409-0b98
+// ID                 : 20261222-173640-de6b
 // Tipo de item       : Modulo JavaScript
 // Autores            : luisgfr; MS125; Claude Code
 // Titulo             : Render da cena 3D
 // Assunto            : Grava a cena Three.js quadro a quadro no Chrome headless e junta com a narracao
 // Origem             : iniciativa do Claude
-// Motivo             : O render regravava seis vezes os mesmos quadros de movimento rapido, que ja estavam certos
+// Motivo             : A ultima palavra da legenda ficava parada na tela durante toda a luta
 // Criado em          : 2026-12-11 16:02:48
-// Ultima modificacao : 2026-12-22 15:54:09
+// Ultima modificacao : 2026-12-22 17:36:40
 // Registro           : C:\Users\luisgfr\biblioteca-claude\logs\claude-auditoria.log
 // [/CLAUDE-CODE-AUDIT]
 // Grava cena.html quadro a quadro no Chrome (headless) e junta com a narracao.
@@ -32,7 +32,7 @@ const ROTEIRO = CFG.falas.map(([txt, ini], i) => ({ txt, ini, arq: path.join(EP,
 const FALAS = ROTEIRO.flatMap((r, i) => {
   const ws = JSON.parse(fs.readFileSync(r.arq + '.json', 'utf8')), tokens = r.txt.split(' ');
   if (ws.length !== tokens.length) throw new Error(`fala ${i + 1}: ${ws.length} tempos x ${tokens.length} palavras`);
-  const fim = i + 1 < ROTEIRO.length ? ROTEIRO[i + 1].ini - 0.1 : SECS;
+  const ult = ws[ws.length - 1], fim = Math.min(i + 1 < ROTEIRO.length ? ROTEIRO[i + 1].ini - 0.1 : SECS, r.ini + ult.t + ult.d + 1.5);   // a ultima palavra nao fica na tela durante a folga
   return ws.map((w, j) => ({ w: tokens[j], frase: i, t: r.ini + w.t, fim }));
 });
 
