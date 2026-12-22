@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- O Falso / base em 2D (canvas). window.renderAt(t) desenha o quadro do segundo t. Peças em ../_fonte/. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;transform-origin:0 0}
+  canvas{position:absolute;left:0;top:0}
+  #sub{position:absolute;left:30px;right:30px;top:1335px;text-align:center;font:900 94px "Arial Black",Impact,sans-serif;white-space:nowrap;
+       color:#fff;-webkit-text-stroke:11px #17131f;paint-order:stroke fill;text-transform:uppercase;line-height:1.05;
+       filter:drop-shadow(0 8px 0 rgba(15,10,25,.55)) drop-shadow(0 0 18px rgba(0,0,0,.35))}
+  #sub b{color:#ffd23f}
+  #sub i{font-style:normal;display:inline-block;transform:scale(1.08);margin:0 .06em}
+</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas><div id="sub"></div>
+<script src="../_fonte/pecas.js"></script><script src="../_fonte/vila.js"></script><script src="../_fonte/golpe.js"></script><script src="../_fonte/comum.js"></script><script src="../_fonte/gigante.js"></script><script src="../_fonte/p2_pecas.js"></script><script src="../_fonte/p3_pecas.js"></script><script src="../_fonte/combate.js"></script><script src="../_fonte/p3v5_pecas.js"></script>
+<script>
+const W = 1080, H = 1920;
+// ================= cenas =================
+const SC = [0, 1], SHOTS = [() => {}];
+// ================= pos-processamento =================
+// ================= legenda =================
+const SUB = window.FALAS || [];
+// uma palavra-chave amarela por pedaco; legenda em pedacos curtos de uma linha (como na referencia)
+const DESTAQUE = new Set(['cabo', 'lina', 'sozinha', 'garras', 'tronco', 'arrastando', 'chão', 'dor', 'paralisada', 'final', 'nunca', 'corpo', 'ombro', 'forças', 'escuro', 'calmo']);
+const MAXC = 15;
+const subEl = document.getElementById('sub');
+const CHUNKS = (() => {   // por frase: lista de pedacos (indices das palavras)
+  const by = {}; SUB.forEach((w, i) => (by[w.frase] ||= []).push(i));
+  const out = {};
+  for (const f in by) { const ch = []; let cur = [], len = 0;
+    for (const i of by[f]) { const l = SUB[i].w.length; if (cur.length && (len + 1 + l > MAXC || /[.?!]$/.test(SUB[cur[cur.length - 1]].w))) { ch.push(cur); cur = []; len = 0; } cur.push(i); len += (len ? 1 : 0) + l; }
+    if (cur.length) ch.push(cur); out[f] = ch; }
+  return out;
+})();
+function subtitle(t) {
+  if (window.NOSUB) { subEl.innerHTML = ''; return; }
+  const ditas = SUB.map((w, i) => [w, i]).filter(([w]) => w.t <= t && t < w.fim);
+  if (!ditas.length) { subEl.innerHTML = ''; return; }
+  const [last, li] = ditas[ditas.length - 1];
+  const chunk = CHUNKS[last.frase].find(c => c.includes(li));
+  g.font = '900 94px "Arial Black", Impact, sans-serif'; const larg = g.measureText(chunk.map(i => SUB[i].w).join(' ').toUpperCase()).width; subEl.style.fontSize = Math.min(94, 94 * 960 / larg) + 'px';   // pedaço largo encolhe inteiro, para não cortar na borda
+  let gold = false;
+  subEl.innerHTML = chunk.filter(i => SUB[i].t <= t).map(i => { const w = SUB[i].w, key = DESTAQUE.has(w.toLowerCase().replace(/[^a-zà-ú]/g, '')) && !gold; if (key) gold = true;
+    const s = key ? `<b>${w}</b>` : w; return i === li && t - SUB[i].t < .12 ? `<i>${s}</i>` : s; }).join(' ');
+}
+
+window.renderAt = t => {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; LD = 1; SIL = null; POCA = 60; window.NOSUB = false;
+  let i = SC.findIndex((s, k) => t >= s && t < SC[k + 1]); if (i < 0) i = SHOTS.length - 1;
+  SHOTS[i](t - SC[i], SC[i + 1] - SC[i], t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  const q = g.createRadialGradient(540, 960, 720, 540, 960, 1260); q.addColorStop(0, 'rgba(30,20,50,0)'); q.addColorStop(1, 'rgba(30,20,50,.3)'); g.fillStyle = q; g.fillRect(0, 0, 1080, 1920); subtitle(t);
+};
+window.ready = true;
+if (window.FALAS && !window.FALAS.length && window.SONS) console.error('SONS ' + JSON.stringify(window.SONS));
+if (!window.FALAS) {
+  const q = new URLSearchParams(location.search), fit = () => document.body.style.transform = `scale(${Math.min(innerWidth / W, innerHeight / H)})`;
+  fit(); addEventListener('resize', fit);
+  if (q.has('t')) window.renderAt(+q.get('t')); else { const t0 = performance.now(); (function loop() { window.renderAt(((performance.now() - t0) / 1000) % 1); requestAnimationFrame(loop); })(); }
+}
+</script>
+</body></html>

@@ -32,7 +32,7 @@ Vídeo vertical curto, desenhado em 2D vetorial no canvas: uma narradora em prim
 - **Tratamento de cor:** `grade()` no fim de cada cena de dia, `nightGrade()` de noite, `vignette()` nos closes.
 
 ## 4. Narração
-- **Primeira pessoa**, pela protagonista. Frases **curtas** (2 a 9 palavras), com uma ideia por frase. O texto é falado, não escrito: "pra", "tava" e "aí" são bem-vindos.
+- **Primeira pessoa**, pela protagonista. Cada fala conta um pedaço da história em frases **ligadas** (12 a 20 palavras, com "mas", "então", "só que", "enquanto"). Frase curta só de vez em quando, para impacto: fala de 2 a 9 palavras em sequência faz a voz parar e recomeçar e soa robótica (reprovado pelo usuário em O Falso, 22/12/2026; o modelo aprovado são os Ep 9 a 14 da Segunda Vida). O texto é falado, não escrito: "pra", "tava" e "aí" são bem-vindos.
 - **Uma fala = uma cena.** 16 falas por episódio. A fala entra 0,2 s depois do corte (a primeira entra em 0,4 s) e a cena segura 0,55 s depois do fim da fala.
 - **Números por extenso** ("nível noventa e nove"). **Sem siglas na fala** ("XP" vira "pontos"); na tela pode.
 - **Voz:** `pt-BR-FranciscaNeural` por padrão. Uma história pode pedir outra voz (narrador homem, por exemplo) num `voz.txt` na pasta dela: o montador lê esse arquivo, inclusive para as aberturas, e a narração recusa voz Multilingual. A Segunda Vida usa `pt-BR-AntonioNeural`. **Nunca** as vozes Multilingual, que trocam de idioma no meio e erram palavras. O script usa `truststore` por causa da inspeção SSL da rede da empresa.
@@ -43,11 +43,13 @@ Vídeo vertical curto, desenhado em 2D vetorial no canvas: uma narradora em prim
 - HTML por cima do canvas (`#sub`), em **y≈1335**: fonte Arial Black de 94 px, maiúscula, branca com contorno escuro grosso e sombra.
 - Aparece **palavra por palavra** no tempo exato da voz. A palavra que acabou de entrar dá um pulinho (escala 1,08).
 - Pedaços de **até 15 caracteres** (`MAXC`), numa linha só. Frase nova ou ponto final começam outro pedaço.
+- **Pedaço largo não pode cortar na borda** ("QUARENTA HOMENS" tem 15 letras e não cabe em 94 px): a `subtitle` mede o pedaço e encolhe a fonte dele inteiro até 960 px. Pronto em `historias\o-falso\_fonte\base.html`; copie para as outras bases.
 - **Uma palavra-chave amarela** (`#ffd23f`) por pedaço: a primeira que estiver no conjunto `DESTAQUE`. Escolha de 1 a 2 palavras importantes por fala (nomes, números, verbos de ação).
 - Sobre um cartão (título, "CONTINUA..."), esconda a legenda com `window.NOSUB = true` (já tratado no `titleCard` das aberturas).
 - A legenda não aparece no navegador nem na folha de quadros, só no vídeo renderizado.
 
 ## 6. Composição de tela (regras de enquadramento)
+- **Corpo e tamanho das coisas:** siga `ANATOMIA-E-ESCALA.md` em toda cena com gente (corpo sem partes soltas, mão sempre com braço, porta maior que a pessoa).
 - **Personagens na metade de cima** nas cenas abertas: os pés ficam por volta de y 1100 a 1250 e a legenda (y≈1335) cai sobre o chão ou a rua.
 - **Nada importante entre y 1250 e 1500**, que é a faixa da legenda. Textos grandes da cena vão no alto (y 300 a 1000) ou bem embaixo (y≈1600).
 - **Placas de nome** não cobrem rostos, não se sobrepõem (escalone a altura) e ficam dentro da tela (`worldPlate` já limita x entre 170 e 910 e y a partir de 330).
@@ -55,6 +57,7 @@ Vídeo vertical curto, desenhado em 2D vetorial no canvas: uma narradora em prim
 - Em cenário próprio (interior, por exemplo), defina um chão (como `FY`/`gcam` do galpão) e coloque todos os personagens nele.
 - **Nada fora do lugar:** sujeira só em terra, objeto só onde faria sentido, personagem não atravessa cerca nem fica dentro da bolha de outro.
 - Close: busto com escala de 2,2 a 3,1, com o rosto por volta de y 700 a 1100, sobre `blurredWorld` (fundo desfocado da própria rua).
+- **Altura fixa por personagem (17/12/2026):** o personagem nunca muda de tamanho entre cenas; quem aproxima ou afasta é a câmera. Cada história tem uma tabela de alturas (na Segunda Vida, `ALTURA` em `_fonte/p9_padrao.txt`) e a escala sai de `esc(personagem, peça, { g })`, nunca de um número solto. A ficha `_ficha-alturas/` desenha todos lado a lado e acusa em vermelho quem sai da altura (a de 17/12 mostrou Luís de 12 anos com 77% a 95% da altura do pai, conforme o episódio).
 
 ## 7. Estrutura narrativa
 ### Episódio (16 cenas)
@@ -165,6 +168,7 @@ ffmpeg: `python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())
 8. Escrever `EPISODIO.md` (falas, tempos, notas de coerência) e atualizar a tabela da `HISTORIA.md`.
 
 ## 11. Revisão (obrigatória antes de renderizar e antes de entregar)
+- **Primeiro, a conferência da seção 5 de `ANATOMIA-E-ESCALA.md`**, com um quadro de cada enquadramento.
 1. **Folha de quadros** de todas as cenas (um ou dois segundos por cena, no meio da ação):
    ```
    node folha_quadros__Claude_Code_MS125_luisgfr.mjs historias\<h>\epNN-<nome> <saida.png> "1.5,4.2,7.0,..."
@@ -183,6 +187,8 @@ ffmpeg: `python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())
 - Cada quadro é desenhado no Chrome sem janela, capturado e passado ao ffmpeg. O tempo depende do PC e do peso da cena.
 - **Pesam mais:** filtros de canvas (`ctx.filter` com blur, brightness e hue-rotate), `blurredWorld` (desfoca a tela inteira por quadro) e as cenas de noite (filtro no cenário inteiro).
 - Neste PC (i5-8400, gráfico integrado), cada episódio leva de 10 a 30 min. Vários renders ao mesmo tempo dividem a máquina e cada um fica mais lento: prefira um ou dois por vez.
+- Fundo desfocado: desenhe tudo numa tela à parte e aplique o blur uma vez, na cópia (`borra` em `historias\o-falso\_fonte\p1_cenas.txt`). Com `ctx.filter` ligado durante o desenho, cada forma é desfocada sozinha e o quadro fica muito mais lento.
+- `ABAS=3` antes do `node render__...` divide os quadros entre três navegadores.
 - Para aliviar uma cena pesada, desenhe o fundo desfocado uma vez e reaproveite, reduza o blur ou evite filtro por personagem.
 
 ## 13. Armadilhas conhecidas
@@ -191,6 +197,7 @@ ffmpeg: `python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())
 - `worldPlate` e `bubble` recebem ponto de **tela**: converta com `proj(...)` (rua) ou `gp(...)` (cenário próprio).
 - `ctx.filter` aplicado num bloco fica ligado até alguém desligar: sempre volte ao valor anterior (como em `crew6` do Ep 6).
 - Fala com hífen ou sigla pode dar contagem de palavras diferente da voz. O montador avisa; reescreva a fala.
+- Texto de painel (cartão, dica, qualquer quadro com texto) não pode escapar da borda. Na Segunda Vida, `cartao` e `dica` (p2_efeitos) já encolhem a fonte com `caber(s, size, weight, maxW)`; painel novo deve usar `caber` ou medir com `measureText`. Na folha de quadros, olhe sempre os quadros com painel.
 - Renomear pasta de episódio pode falhar no Windows com "acesso negado" (pasta aberta em outro programa): mantenha o nome e anote na `HISTORIA.md`.
 
 ## 14. Histórico do padrão

@@ -1,0 +1,3 @@
+// ================= cenas =================
+const SC = __SC__;
+const SHOTS = Array(18).fill((u, D, t) => { ponteP({ cx: 0, z: 1 }, u, t); });

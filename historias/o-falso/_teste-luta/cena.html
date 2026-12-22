@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- O Falso / base em 2D (canvas). window.renderAt(t) desenha o quadro do segundo t. Peças em ../_fonte/. -->
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;transform-origin:0 0}
+  canvas{position:absolute;left:0;top:0}
+  #sub{position:absolute;left:30px;right:30px;top:1335px;text-align:center;font:900 94px "Arial Black",Impact,sans-serif;white-space:nowrap;
+       color:#fff;-webkit-text-stroke:11px #17131f;paint-order:stroke fill;text-transform:uppercase;line-height:1.05;
+       filter:drop-shadow(0 8px 0 rgba(15,10,25,.55)) drop-shadow(0 0 18px rgba(0,0,0,.35))}
+  #sub b{color:#ffd23f}
+  #sub i{font-style:normal;display:inline-block;transform:scale(1.08);margin:0 .06em}
+</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas><div id="sub"></div>
+<script src="../_fonte/pecas.js"></script><script src="../_fonte/vila.js"></script><script src="../_fonte/golpe.js"></script><script src="../_fonte/comum.js"></script><script src="../_fonte/gigante.js"></script><script src="../_fonte/emenda.js"></script><script src="../_fonte/combate.js"></script><script src="../_fonte/p3_pecas.js"></script>
+<script>
+const W = 1080, H = 1920;
+// ================= cenas =================
+// exemplo de luta com o motor: Kaito contra um lanceiro
+const SC = [0, 6.4];
+const G_K = { h: 300, l: 8, gx: 92, gy: 96, sw: -40, f: 62, b: -84, hd: -4, ex: 1 }, G_B = { h: 306, l: 10, gx: 62, gy: 72, sw: 2, f: 74, b: -78, ex: 0 };
+const TB = lut('lanceiro', { X: -470, dir: 1, fase: 1, arma: t => t < 2.9 ? 'lanca' : t < 3.6 ? [-230, 250, 8] : null }), TK = lut('Kaito', { X: 330, dir: -1, fase: 2, arma: 'espada' });
+// 1) estocada na altura do peito; Kaito bate a haste para baixo. 2) o lanceiro usa o ricochete e varre as pernas; Kaito recolhe a perna e recua. 3) varrida alta; ele se abaixa. 4) corta a haste. 5) cabo no peito
+const e1 = { ...G_B, x: 60, h: 280, l: 22, gx: 168, gy: 50, sw: 2, f: 128, b: -126 }, P1 = cPt(TB, e1, 318), d1 = encaixa(TK, { ...G_K, h: 290, l: 12, gx: 128, gy: 30, sw: 34, f: 74, b: -96 }, P1, 190);
+const e4 = { ...G_B, x: 96, h: 282, l: 24, gx: 170, gy: 50, sw: 3, f: 126, b: -132 }, P4 = cPt(TB, e4, 250), d4 = encaixa(TK, { ...G_K, h: 276, l: 20, gx: 150, gy: 70, sw: 40, f: 110, b: -120 }, P4, 210);
+const q5 = { ...G_B, x: 170, h: 292, l: 2, gx: 130, gy: 90, sw: -30, f: 90, b: -110 };
+const w5 = corpo(q5, 1), d5 = (() => { let p = { ...G_K, h: 288, l: 18, gx: 140, gy: 44, sw: -112, f: 120, b: -120, x: 0 }; const y = cW(TB, [w5.S[0] + 40, w5.S[1] + 60]); for (let i = 0; i < 20; i++) { const q = cPt(TK, p, 0); p.x += -(y[0] - q[0]); p.gy += y[1] - q[1]; } return p; })();
+TB.pose = trilha([[0, { ...G_B, x: -90 }], [.34, { x: -80, gx: 20, gy: 84, sw: 0 }], [.6, e1], [.7, { gy: 82, sw: 15 }], [.95, { x: 20, h: 290, l: 6, gx: 50, gy: 96, sw: 26 }], [1.1, { x: 30, gx: 40, sw: 22 }], [1.32, { x: 150, h: 262, l: 26, gx: 160, gy: 110, sw: 13, f: 140, b: -130 }], [1.5, { x: 150, h: 290, l: 6, gx: 30, gy: 70, sw: 0 }], [1.72, { x: 190, h: 300, l: -6, gx: 26, gy: -20, sw: -64 }], [1.98, { x: 350, h: 290, l: 16, gx: 160, gy: -30, sw: -3, f: 120, b: -120 }], [2.12, { gx: 120, gy: -40, sw: -30 }], [2.4, { x: 110, h: 300, l: 4, gx: 24, gy: 60, sw: -4 }], [2.66, { x: 60, gx: 20, sw: 2 }], [2.9, e4], [3.04, { gx: 150, gy: 60, sw: 8 }], [3.2, { ...q5, x: 110, gx: 70, gy: 150, sw: 46 }], [3.5, { ...q5, gx: 70, gy: 150, sw: 46 }], [3.62, { x: 130, l: -14, h: 280, gx: 60, gy: 60 }], [3.8, { x: -30, l: -34, h: 190, f: 160, fy: 70, b: 20 }], [4.0, { x: -80, h: 58, l: -56, f: 170, fy: 60, b: 90, by: 20 }], [4.25, { h: 48, l: -44, fy: 0, by: 0 }], [4.5, { x: -120, h: 60, l: -36 }], [7, {}]]);
+TK.pose = trilha([[0, { ...G_K, x: 0 }], [.36, { x: d1.x - 10, gx: 90, gy: -10, sw: -64 }], [.6, d1], [.7, { gy: d1.gy + 26, sw: 46 }], [.95, { x: d1.x + 20, h: 300, gx: 104, gy: 104, sw: -10 }], [1.12, {}], [1.32, { x: d1.x - 130, h: 306, l: 4, f: 40, b: -70, gx: 92, gy: 90, sw: -46 }], [1.6, { x: d1.x - 110, h: 296, l: 10, f: 80, b: -90 }], [1.76, {}], [1.94, { x: d1.x - 40, h: 170, l: 34, gx: 110, gy: 96, sw: -34, f: 110, b: -130, hd: -16 }], [2.1, { x: d1.x - 24 }], [2.35, { h: 284, l: 8, x: d1.x - 40, f: 80, b: -100, hd: -4 }], [2.66, { h: 306, l: -2, gx: 70, gy: -70, sw: -104 }], [2.9, d4], [3.02, { gy: d4.gy + 60, sw: 62 }], [3.2, { x: d4.x + 60, gy: d4.gy + 70, sw: 72, l: 16 }], [3.5, d5], [3.62, { x: d5.x + 26, gx: 176 }], [3.85, { ...G_K, x: d5.x + 6 }], [4.15, { h: 306, l: 4 }], [4.5, { h: 300, l: 8 }], [7, {}]]);
+const LT = luta({ nome: 'teste', ini: 0, t0: 0, t1: 4.4, lut: [TB, TK], ev: [{ t: .6, tipo: 'choque', a: 'lanceiro', b: 'Kaito' }, { t: 1.32, tipo: 'esquiva', a: 'lanceiro', b: 'Kaito' }, { t: 1.98, tipo: 'esquiva', a: 'lanceiro', b: 'Kaito' }, { t: 2.9, tipo: 'choque', a: 'Kaito', b: 'lanceiro', forte: true, madeira: true }, { t: 3.5, tipo: 'acerto', a: 'Kaito', b: 'lanceiro', com: 'cabo', forte: true }] });
+function t1(u) { const t = relogio(LT, u), c = abalo(LT, u, { cx: 20, z: .92 }); ponteP(c, u, u + 5); inCam(c, 1, () => { rastro(TB, t); rastro(TK, t); em(TB.X, () => { sombraC(TB.pose(t).x, 110); bandido(TB.pose(t), 1, 1, u, { corte: t > 2.9 ? 250 : 0, semLanca: t >= 3.6 }); }); em(TK.X, () => { sombraC(-TK.pose(t).x, 120); kaito(TK.pose(t), 2, -1, u); }); faiscas(LT, u); }); }
+const SHOTS = [t1];
+
+// ================= pos-processamento =================
+// ================= legenda =================
+const SUB = window.FALAS || [];
+// uma palavra-chave amarela por pedaco; legenda em pedacos curtos de uma linha (como na referencia)
+const DESTAQUE = new Set(['cabo', 'lina', 'sozinha', 'garras', 'tronco', 'arrastando', 'chão', 'dor', 'paralisada', 'final', 'nunca', 'corpo', 'ombro', 'forças', 'escuro', 'calmo']);
+const MAXC = 15;
+const subEl = document.getElementById('sub');
+const CHUNKS = (() => {   // por frase: lista de pedacos (indices das palavras)
+  const by = {}; SUB.forEach((w, i) => (by[w.frase] ||= []).push(i));
+  const out = {};
+  for (const f in by) { const ch = []; let cur = [], len = 0;
+    for (const i of by[f]) { const l = SUB[i].w.length; if (cur.length && (len + 1 + l > MAXC || /[.?!]$/.test(SUB[cur[cur.length - 1]].w))) { ch.push(cur); cur = []; len = 0; } cur.push(i); len += (len ? 1 : 0) + l; }
+    if (cur.length) ch.push(cur); out[f] = ch; }
+  return out;
+})();
+function subtitle(t) {
+  if (window.NOSUB) { subEl.innerHTML = ''; return; }
+  const ditas = SUB.map((w, i) => [w, i]).filter(([w]) => w.t <= t && t < w.fim);
+  if (!ditas.length) { subEl.innerHTML = ''; return; }
+  const [last, li] = ditas[ditas.length - 1];
+  const chunk = CHUNKS[last.frase].find(c => c.includes(li));
+  g.font = '900 94px "Arial Black", Impact, sans-serif'; const larg = g.measureText(chunk.map(i => SUB[i].w).join(' ').toUpperCase()).width; subEl.style.fontSize = Math.min(94, 94 * 960 / larg) + 'px';   // pedaço largo encolhe inteiro, para não cortar na borda
+  let gold = false;
+  subEl.innerHTML = chunk.filter(i => SUB[i].t <= t).map(i => { const w = SUB[i].w, key = DESTAQUE.has(w.toLowerCase().replace(/[^a-zà-ú]/g, '')) && !gold; if (key) gold = true;
+    const s = key ? `<b>${w}</b>` : w; return i === li && t - SUB[i].t < .12 ? `<i>${s}</i>` : s; }).join(' ');
+}
+
+window.renderAt = t => {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; LD = 1; SIL = null; POCA = 60; window.NOSUB = false;
+  let i = SC.findIndex((s, k) => t >= s && t < SC[k + 1]); if (i < 0) i = SHOTS.length - 1;
+  SHOTS[i](t - SC[i], SC[i + 1] - SC[i], t);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';
+  const q = g.createRadialGradient(540, 960, 720, 540, 960, 1260); q.addColorStop(0, 'rgba(30,20,50,0)'); q.addColorStop(1, 'rgba(30,20,50,.3)'); g.fillStyle = q; g.fillRect(0, 0, 1080, 1920); subtitle(t);
+};
+window.ready = true;
+if (window.FALAS && !window.FALAS.length && window.SONS) console.error('SONS ' + JSON.stringify(window.SONS));
+if (!window.FALAS) {
+  const q = new URLSearchParams(location.search), fit = () => document.body.style.transform = `scale(${Math.min(innerWidth / W, innerHeight / H)})`;
+  fit(); addEventListener('resize', fit);
+  if (q.has('t')) window.renderAt(+q.get('t')); else { const t0 = performance.now(); (function loop() { window.renderAt(((performance.now() - t0) / 1000) % 1); requestAnimationFrame(loop); })(); }
+}
+</script>
+</body></html>
