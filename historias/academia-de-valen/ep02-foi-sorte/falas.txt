@@ -1,0 +1,14 @@
+narrador|Foi sorte. Era o que a academia repetia desde que Kael venceu com uma espada velha.
+julian|Ainda falta uma hora pra aula. Por que você se esforça tanto?
+kael|Minha vila não tem nenhum guarda. Quero me formar aqui e voltar pra cuidar da minha irmã.
+kael|E essa espada nas costas, é pra quê?
+julian|Essa eu não uso.
+cedric|Foi sorte. Numa revanche, ele não tem chance.
+instrutor|Você já teve a sua vez. Quem mais enfrenta o novato?
+lyra|Eu. Quero ver se foi sorte mesmo.
+amigo|Agora já era. A Lyra nunca perdeu nessa arena.
+lyra|Vai ficar só se defendendo?
+lyra|Não foi sorte. Quem te ensinou a lutar assim?
+kael|Ninguém. Eu só treinava todo dia, até minha irmã me chamar pra jantar.
+diretor|Julian. Amanhã é você contra ele. E vai usar essa espada.
+narrador|Julian carregava aquela espada todo dia, mas ninguém da turma nunca tinha visto a lâmina.
